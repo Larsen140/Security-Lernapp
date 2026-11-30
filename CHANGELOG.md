@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 3.6 vom 30.11.2026
+- **Version:** 3.7 vom 30.11.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,10 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 3.7 – 30.11.2026
+- „Erst überlegen“ auf Wunsch des Nutzers komplett entfernt (Abdeckung, `#reveal`, Einstellung `think`, Stile). Häppchen, Plan und Ablenkungshilfen bleiben
+
 
 ### 3.6 – 30.11.2026
 - Nutzer: liest ohne nachzudenken, wird abgelenkt, wird müde, alles ist zu viel. Neu: „Erst überlegen“ (`S.settings.think`, Standard an; `s.revealed`, Knopf `#reveal`, Leertaste/Enter), Häppchen zu 10 Fragen (`BITE`, `bite()`, `biteDone()`, `minuteBreak()`), Rückkehr-Hinweis beim Lernen nach > 30 s, Geführter-Zugriff-Tipp und Vollbild in der Fokus-Runde

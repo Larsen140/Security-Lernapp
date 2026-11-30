@@ -110,7 +110,6 @@
     const goal = dailyGoal(), td = today(), of = Math.max(1, Math.ceil(goal / BITE));
     return { of, done: Math.min(of, Math.floor(td / BITE)), now: Math.min(of, Math.floor(td / BITE) + 1), over: td >= goal, goal, td };
   }
-  const thinkOn = () => S.settings.think !== false;
   function goalCheck(k) {
     let hit = null; try { hit = localStorage.getItem("slapp-goalhit"); } catch (e) {}
     if (hit === k || today() < dailyGoal()) return;
@@ -722,9 +721,7 @@
       <span>${speakBtn("l")} <button class="flagbtn" id="aiq">🤖 KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">⭐ ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
       <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${esc(q.q)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
-    const covered = thinkOn() && !s.checked && s.revealed !== s.i && !s.focusSkip;
-    if (covered) html += `<div class="think"><span class="tbulb">💭</span><b>Erst selbst überlegen</b><p>Was ist die Antwort? Sag sie dir im Kopf, bevor du die Auswahl siehst.</p></div>`;
-    if (!covered) s.order.forEach((ai, k) => {
+    s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
       if (s.checked) {
         const good = q.c.includes(ai);
@@ -771,13 +768,11 @@
       const a = +b.dataset.a; const i = s.sel.indexOf(a);
       if (i >= 0) s.sel.splice(i, 1); else s.sel.push(a); SFX.tap(); renderQ();
     });
-    if (!s.checked && covered) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn reveal" id="reveal">💭 Antworten zeigen</button>`);
-    else if (!s.checked) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn" id="check" ${s.sel.length ? "" : "disabled"}>Antwort prüfen</button>`);
+    if (!s.checked) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn" id="check" ${s.sel.length ? "" : "disabled"}>Antwort prüfen</button>`);
     else foot(`<button class="btn" id="next">${s.i + 1 < s.list.length || s.focus ? "Nächste Frage ▶" : "Auswertung ▶"}</button>`);
     if (s.focus) focusPill();
     // „Weiß nicht“ zählt wie falsch: Lösung sofort sehen statt raten, die Frage kommt in der Runde nochmal
-    const rv = $("#reveal"); if (rv) rv.onclick = () => { s.revealed = s.i; SFX.tap(); renderQ(); };
-    const idk = $("#idk"); if (idk) idk.onclick = () => { s.sel = []; s.idk = s.i; s.revealed = s.i; if (!$("#check")) renderQ(); $("#check").disabled = false; $("#check").click(); };
+    const idk = $("#idk"); if (idk) idk.onclick = () => { s.sel = []; s.idk = s.i; $("#check").disabled = false; $("#check").click(); };
     const ch = $("#check"); if (ch) ch.onclick = () => {
       s.checked = true; s.just = true; const ok = s.idk !== s.i && isRight(q, s.sel);
       s.hist.push(ok);
@@ -1751,8 +1746,6 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const conf = aiConf();
     $("#app").innerHTML = `<div class="card"><h2>🎯 Lernen</h2>
       <label>📅 Mein Prüfungstermin</label><input type="date" id="exdate" value="${esc(S.settings.examDate || "")}" min="${dayKey()}">
-      <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="think" style="width:22px;height:22px;margin:0" ${thinkOn() ? "checked" : ""}> Erst überlegen, dann Antworten zeigen</label>
-      <p class="muted">Die Antworten erscheinen erst, wenn du auf „Antworten zeigen“ tippst. So denkst du selbst nach, statt nur wiederzuerkennen.</p>
       <label>Plan bis zum Puffer</label><select id="plan"><option value="1" ${S.settings.plan !== 2 ? "selected" : ""}>Jede Frage 1× richtig (danach wiederholen)</option><option value="2" ${S.settings.plan === 2 ? "selected" : ""}>Jede Frage 2× richtig (gründlich, viel mehr)</option></select>
       <label>Fertig sein</label><select id="buffer">${[0, 1, 2, 3, 4, 5, 7].map(n => `<option value="${n}" ${buffer() === n ? "selected" : ""}>${n ? n + (n === 1 ? " Tag" : " Tage") + " vor der Prüfung" : "bis zum Tag vor der Prüfung"}</option>`).join("")}</select>
       <p class="muted">Dein Tagesziel rechnet die App daraus aus: die Fragen aus deinem Plan, verteilt auf die Tage bis ${daysLeft() ? fmtDate(doneBy()) : "dahin"}. Die Tage danach bleiben frei zum Wiederholen. ${daysLeft() ? `Heute sind das <b>${dailyGoal()} Fragen</b>.` : ""}</p>
@@ -1784,7 +1777,6 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     $("#showc").onchange = ev => { S.settings.showCount = ev.target.checked; S.settings._t = Date.now(); save(); toast("Gespeichert"); };
     $("#sound").onchange = ev => { S.settings.sound = ev.target.checked; S.settings._t = Date.now(); save(); if (ev.target.checked) SFX.ok(); toast(ev.target.checked ? "Töne an" : "Töne aus"); };
     $("#plan").onchange = ev => { S.settings.plan = +ev.target.value; S.settings._t = Date.now(); save(); settingsPage(); toast("Tagesziel neu berechnet: " + dailyGoal() + " Fragen"); };
-    $("#think").onchange = ev => { S.settings.think = ev.target.checked; S.settings._t = Date.now(); save(); toast(ev.target.checked ? "Erst überlegen ist an" : "Antworten werden sofort gezeigt"); };
     $("#buffer").onchange = ev => { S.settings.buffer = +ev.target.value; S.settings._t = Date.now(); save(); settingsPage(); toast("Tagesziel neu berechnet: " + dailyGoal() + " Fragen"); };
     $("#exdate").onchange = ev => { S.settings.examDate = ev.target.value || null; S.settings._t = Date.now(); save(); toast(ev.target.value ? "Prüfungstermin: " + fmtDate(ev.target.value) : "Prüfungstermin entfernt"); settingsPage(); };
     $("#onlyown").onchange = ev => { S.settings.onlyOwn = ev.target.checked; S.settings._t = Date.now(); save(); toast(ev.target.checked ? "Nur noch deine eigenen Fragen" : "Alle Fragen aktiv"); };
@@ -2085,7 +2077,6 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const h = location.hash;
     if (/^[1-6]$/.test(ev.key)) { const b = document.querySelectorAll("#app .ans:not([disabled])")[+ev.key - 1]; if (b && (h.startsWith("#/lernen") || h.startsWith("#/markiert") || h === "#/pruefung/laeuft")) { b.click(); ev.preventDefault(); } }
     else if ((ev.key === "v" || ev.key === "V") && $("#speak")) { $("#speak").click(); ev.preventDefault(); }
-    else if ((ev.key === "Enter" || ev.key === " ") && $("#reveal")) { $("#reveal").click(); ev.preventDefault(); }
     else if (ev.key === "Enter") { const b = $("#check:not([disabled])") || $("#next"); if (b) { b.click(); ev.preventDefault(); } }
     else if (h === "#/pruefung/laeuft" && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) { const b = $(ev.key === "ArrowRight" ? "#nextq" : "#prev:not([disabled])"); if (b) b.click(); }
   });

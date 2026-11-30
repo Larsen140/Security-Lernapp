@@ -2,6 +2,11 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "3.7", d: "2026-11-30", items: [
+      "„Erst überlegen“ ist wieder raus: Die Antworten stehen wie früher sofort unter der Frage"
+    ]
+  },
+  {
     v: "3.6", d: "2026-11-30", items: [
       "Erst überlegen: Die Antworten sind zuerst verdeckt. Du liest die Frage, überlegst selbst und tippst dann auf „💭 Antworten zeigen“. So liest du nicht mehr nur drüber (abschaltbar unter Mehr → Lernen)",
       "Lernen in Häppchen: „Weiterlernen“ macht jetzt Runden zu 10 Fragen. Danach siehst du, wie viele Häppchen du heute geschafft hast, und kannst 1 Minute Pause machen",
