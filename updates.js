@@ -2,6 +2,14 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "3.6", d: "2026-11-30", items: [
+      "Erst überlegen: Die Antworten sind zuerst verdeckt. Du liest die Frage, überlegst selbst und tippst dann auf „💭 Antworten zeigen“. So liest du nicht mehr nur drüber (abschaltbar unter Mehr → Lernen)",
+      "Lernen in Häppchen: „Weiterlernen“ macht jetzt Runden zu 10 Fragen. Danach siehst du, wie viele Häppchen du heute geschafft hast, und kannst 1 Minute Pause machen",
+      "Tagesziel realistischer: Standard ist jetzt „jede Frage 1× richtig“ bis zum 6.12., die letzten 3 Tage sind zum Wiederholen. Wer mehr will, stellt unter Mehr → Lernen „2× richtig“ ein",
+      "Gegen Ablenkung: Kommst du beim Lernen nach mehr als 30 Sekunden zurück, holt dich die App mit „Willkommen zurück“ ab. In der Fokus-Runde steht, wie du das iPhone mit „Geführter Zugriff“ in der App sperrst; am PC geht die Fokus-Runde in den Vollbildmodus"
+    ]
+  },
+  {
     v: "3.5", d: "2026-11-26", items: [
       "Deine importierten Fragen werden automatisch aufgeräumt: 132 genau doppelte Fragen (gleicher Text, gleiche Antworten, gleiche Lösung) gibt es jetzt nur noch einmal. Dein Lernstand dazu bleibt erhalten",
       "Seitenreste wie „KATI · 32“ am Ende von Antworten sind weg (20 Fragen)",

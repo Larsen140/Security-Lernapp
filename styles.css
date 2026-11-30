@@ -650,3 +650,15 @@ details.setsec input,details.setsec select,details.setsec .btn{width:calc(100% -
 details.setsec>.btn{display:block}
 /* Seitenköpfe: etwas ruhiger, Titel gut lesbar */
 header h1{font-size:24px}
+
+/* ---------- Konzentration (3.6): Erst überlegen, Häppchen ---------- */
+.think{margin-top:14px;padding:22px 18px;border-radius:16px;border:2px dashed color-mix(in srgb,var(--signal) 70%,var(--line));background:color-mix(in srgb,var(--signal) 7%,var(--card));text-align:center}
+.think .tbulb{display:block;font-size:40px;line-height:1;margin-bottom:6px}
+.think b{display:block;font:700 21px/1.2 var(--display)}
+.think p{margin:6px 0 0;color:var(--muted);font-size:16px;line-height:1.5}
+.btn.reveal{background:var(--signal);color:var(--ink)}
+.bites{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px auto 6px;max-width:320px}
+.bites i{width:18px;height:18px;border-radius:5px;background:var(--grey);transition:background .3s}
+.bites i.on{background:var(--signal)}
+.bites i.on:last-of-type{animation:pop .5s var(--ease)}
+.bitetxt{text-align:center;margin:4px 0 0;font-size:16px}

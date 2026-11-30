@@ -96,12 +96,21 @@
   function dailyGoal() {
     const left = learnDays(); if (!left) return S.settings.goal || 20;
     const k = dayKey(); let g = null; try { g = JSON.parse(localStorage.getItem("slapp-goal")); } catch (e) {}
-    if (g && g.day === k && g.d === S.settings.examDate && g.b === buffer()) return g.n;
-    const all = allQuestions(), open = all.filter(q => status(q) !== 3).length;
-    const n = Math.max(10, Math.ceil(open * 2 / left) + today());
-    try { localStorage.setItem("slapp-goal", JSON.stringify({ day: k, d: S.settings.examDate, b: buffer(), n })); } catch (e) {}
+    if (g && g.day === k && g.d === S.settings.examDate && g.b === buffer() && g.p === (S.settings.plan === 2 ? 2 : 1)) return g.n;
+    // Plan „1×“ (Standard): jede Frage, die noch nicht 1× richtig war, einmal richtig bis zum Puffer – die Tage danach
+    // sind zum Wiederholen. Plan „2×“: jede noch nicht sichere Frage braucht zwei richtige Antworten.
+    const all = allQuestions(), twice = S.settings.plan === 2;
+    const need = twice ? all.filter(q => status(q) !== 3).length * 2 : all.filter(q => status(q) < 2).length;
+    const n = Math.max(10, Math.ceil(need / left) + today());
+    try { localStorage.setItem("slapp-goal", JSON.stringify({ day: k, d: S.settings.examDate, b: buffer(), p: twice ? 2 : 1, n })); } catch (e) {}
     return n;
   }
+  const BITE = 10;
+  function bite() {
+    const goal = dailyGoal(), td = today(), of = Math.max(1, Math.ceil(goal / BITE));
+    return { of, done: Math.min(of, Math.floor(td / BITE)), now: Math.min(of, Math.floor(td / BITE) + 1), over: td >= goal, goal, td };
+  }
+  const thinkOn = () => S.settings.think !== false;
   function goalCheck(k) {
     let hit = null; try { hit = localStorage.getItem("slapp-goalhit"); } catch (e) {}
     if (hit === k || today() < dailyGoal()) return;
@@ -265,7 +274,7 @@
       <div class="tape"><i id="tape" data-w="${pctSafe}"></i><i id="tape2" class="half" data-l="${pctSafe}" data-w="${pctHalf}"></i></div>
       ${onlyOwn() ? `<div class="last">Fragen: nur deine eigenen (${S.custom.length}) · <a href="#/einstellungen" style="color:#FFCC5C">ändern</a></div>` : ""}</div>
       ${todayCard(st, td, goal, gpct, c)}
-      <button class="btn big" data-go="#/lernen/mix">▶ Weiterlernen<small>${td < goal ? "Noch " + (goal - td) + " Fragen bis zum Tagesziel" : "Ziel geschafft – 20 Fragen extra"} · ${c.rot ? "Fehler zuerst" : "neue zuerst"}</small></button>
+      <button class="btn big" data-go="#/lernen/mix">▶ ${td < goal ? "Nächstes Häppchen" : "Bonus-Häppchen"}<small>10 Fragen, danach kurze Pause · ${c.rot ? "Fehler zuerst" : "neue zuerst"}</small></button>
       ${tipCard()}
       <div class="grid2">
         <button class="tile" data-go="#/lernen/fehler"><span class="big">🔁</span><b>Fehler wiederholen</b><span class="muted">${wrong} ${wrong === 1 ? "Frage" : "Fragen"}</span></button>
@@ -311,15 +320,15 @@
   function todayCard(st, td, goal, gpct, c) {
     const R = 30, C = +(2 * Math.PI * R).toFixed(1), off = +(C * (1 - gpct / 100)).toFixed(1), done = td >= goal;
     const d = S.settings.examDate, left = daysLeft(), isDay = d && left === null && d === dayKey();
-    const open = c.total - c.gruen;
+    const open = S.settings.plan === 2 ? c.total - c.gruen : c.neu + c.rot;
     const exam = isDay ? `<span class="tchip hot">🍀 Heute ist Prüfung – viel Erfolg!</span>`
       : left ? `<span class="tchip ${left <= 3 ? "hot" : ""}">📅 noch <b>${left}</b> ${left === 1 ? "Tag" : "Tage"}</span>` : "";
     return `<div class="card todaycard ${done ? "done" : ""}">
       <div class="gring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="${R}"/><circle class="val" id="gval" cx="36" cy="36" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg>
         <div class="gin">${done ? "✅" : `<b>${td}</b><small>/${goal}</small>`}</div></div>
-      <div class="tinfo"><b>${done ? "Tagesziel geschafft!" : td ? "Noch " + (goal - td) + " Fragen für heute" : "Dein Ziel heute: " + goal + " Fragen"}</b>
+      <div class="tinfo"><b>${done ? "Tagesziel geschafft!" : "Häppchen " + bite().now + " von " + bite().of}</b>
         <div class="tchips"><span class="tchip ${st ? "fire" : ""}">🔥 <b>${st}</b> ${st === 1 ? "Tag" : "Tage"} in Folge</span>${exam}</div>
-        ${left && open ? `<span class="muted">${left > buffer() ? `Alles sicher bis ${fmtDate(doneBy())}, danach ${buffer()} Tage Wiederholung · ` : "Endspurt: wiederholen und Prüfung üben · "}${open} Fragen noch offen</span>` : left ? `<span class="muted">Alle Fragen sitzen – jetzt nur noch wiederholen 💪</span>` : ""}</div></div>`;
+        ${left && open ? `<span class="muted">${left > buffer() ? `${S.settings.plan === 2 ? "Alles sicher" : "Jede Frage 1× richtig"} bis ${fmtDate(doneBy())}, danach ${buffer()} Tage Wiederholung · ` : "Endspurt: wiederholen und Prüfung üben · "}${open} Fragen noch offen</span>` : left ? `<span class="muted">Alle Fragen sitzen – jetzt nur noch wiederholen 💪</span>` : ""}</div></div>`;
   }
   // Prüfungstermin: Tage bis zur Prüfung und wie viele Fragen pro Tag dafür nötig sind
   function countdown() {
@@ -393,7 +402,8 @@
   function startLearn(mode) {
     let list, title, back = "#/";
     // Weiterlernen: so viele Fragen, wie heute noch bis zum Tagesziel fehlen (Ziel schon geschafft: 20)
-    if (mode === "mix") { const rest = dailyGoal() - today(); list = pickSmart(allQuestions(), rest > 0 ? rest : 20); title = rest > 0 ? "Tagesziel" : "Weiterlernen"; }
+    // Weiterlernen in Häppchen zu 10 Fragen: kleine Runden statt einer riesigen Zahl, danach kurze Pause
+    if (mode === "mix") { const b = bite(); list = pickSmart(allQuestions(), BITE); title = b.over ? "Bonus-Häppchen" : "Häppchen " + b.now + " von " + b.of; }
     else if (mode === "fokus") { if (!focus) return go("#/fokus"); list = pickSmart(allQuestions(), 20); title = "Fokus"; back = () => endFocus(true); }
     else if (mode === "fehler") { list = shuffle(allQuestions().filter(q => status(q) === 1)); title = "Fehler wiederholen"; }
     else if (mode === "markiert") { list = shuffle(allQuestions().filter(q => S.flags[q.id])); title = "Markierte Fragen"; }
@@ -412,7 +422,7 @@
       $("#app").innerHTML = `<div class="card"><h2>Nichts zu tun 🎉</h2><p>Hier gibt es gerade keine Fragen. Wähle einen anderen Lernmodus.</p></div>`;
       foot(`<button class="btn" data-go="${back}">Zurück</button>`); return;
     }
-    session = { list, i: 0, sel: [], checked: false, right: 0, title, back, order: null, combo: 0, best: 0, hist: [], focus: mode === "fokus" };
+    session = { mode, list, i: 0, sel: [], checked: false, right: 0, title, back, order: null, combo: 0, best: 0, hist: [], focus: mode === "fokus" };
     renderQ();
   }
   // ---------- Vorlesen (Sprachausgabe des Geräts, keine Daten nach außen) ----------
@@ -712,7 +722,9 @@
       <span>${speakBtn("l")} <button class="flagbtn" id="aiq">🤖 KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">⭐ ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
       <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${esc(q.q)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
-    s.order.forEach((ai, k) => {
+    const covered = thinkOn() && !s.checked && s.revealed !== s.i && !s.focusSkip;
+    if (covered) html += `<div class="think"><span class="tbulb">💭</span><b>Erst selbst überlegen</b><p>Was ist die Antwort? Sag sie dir im Kopf, bevor du die Auswahl siehst.</p></div>`;
+    if (!covered) s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
       if (s.checked) {
         const good = q.c.includes(ai);
@@ -759,11 +771,13 @@
       const a = +b.dataset.a; const i = s.sel.indexOf(a);
       if (i >= 0) s.sel.splice(i, 1); else s.sel.push(a); SFX.tap(); renderQ();
     });
-    if (!s.checked) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn" id="check" ${s.sel.length ? "" : "disabled"}>Antwort prüfen</button>`);
+    if (!s.checked && covered) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn reveal" id="reveal">💭 Antworten zeigen</button>`);
+    else if (!s.checked) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn" id="check" ${s.sel.length ? "" : "disabled"}>Antwort prüfen</button>`);
     else foot(`<button class="btn" id="next">${s.i + 1 < s.list.length || s.focus ? "Nächste Frage ▶" : "Auswertung ▶"}</button>`);
     if (s.focus) focusPill();
     // „Weiß nicht“ zählt wie falsch: Lösung sofort sehen statt raten, die Frage kommt in der Runde nochmal
-    const idk = $("#idk"); if (idk) idk.onclick = () => { s.sel = []; s.idk = s.i; $("#check").disabled = false; $("#check").click(); };
+    const rv = $("#reveal"); if (rv) rv.onclick = () => { s.revealed = s.i; SFX.tap(); renderQ(); };
+    const idk = $("#idk"); if (idk) idk.onclick = () => { s.sel = []; s.idk = s.i; s.revealed = s.i; if (!$("#check")) renderQ(); $("#check").disabled = false; $("#check").click(); };
     const ch = $("#check"); if (ch) ch.onclick = () => {
       s.checked = true; s.just = true; const ok = s.idk !== s.i && isRight(q, s.sel);
       s.hist.push(ok);
@@ -814,6 +828,7 @@
   function learnDone() {
     const s = session, n = s.list.length, pct = Math.round(s.right / n * 100), R = 52, C = 2 * Math.PI * R;
     const goal = dailyGoal();
+    if (s.mode === "mix") return biteDone(s, n, pct);
     const head = pct === 100 ? "Fehlerfrei! 🏆" : pct >= 80 ? "Stark, weiter so!" : pct >= 50 ? "Gut gemacht!" : "Dranbleiben!";
     const sub = pct >= 80 ? "Du bist auf einem sehr guten Weg zur Prüfung." : pct >= 50 ? "Die falschen Fragen kommen bald wieder dran." : "Lies das Lernkapitel noch einmal und übe die Fehler.";
     $("#app").innerHTML = `<div class="card donecard">
@@ -826,6 +841,41 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { const v = $("#rval"); if (v) v.style.strokeDashoffset = v.dataset.off; }));
     if (pct >= 80) setTimeout(() => confetti(pct === 100 ? 120 : 70), 700);
     $("#again").onclick = () => router(true);
+  }
+
+  // Häppchen geschafft: Fortschritt als Punkte, dann kurze Pause oder gleich das nächste
+  function biteDone(s, n, pct) {
+    const b = bite();
+    setHeader(b.over ? "Tagesziel geschafft ✅" : "Häppchen geschafft!", "#/");
+    const dots = Array.from({ length: Math.min(b.of, 30) }, (_, i) => `<i class="${i < b.done ? "on" : ""}"></i>`).join("");
+    $("#app").innerHTML = `<div class="card donecard bitecard">
+      <div class="fbig">${pct >= 80 ? "💪" : pct >= 50 ? "👍" : "🧠"}</div>
+      <h2>${s.right} von ${n} richtig</h2>
+      <p class="muted" style="margin-top:-6px">${pct >= 80 ? "Sehr gut, das sitzt." : pct >= 50 ? "Ordentlich. Die falschen kommen bald wieder." : "Die falschen kommen bald wieder – lies die Erklärungen in Ruhe."}</p>
+      <div class="bites" aria-label="${b.done} von ${b.of} Häppchen heute">${dots}</div>
+      <p class="bitetxt">${b.over ? "Alle Häppchen für heute geschafft! Alles danach ist Bonus." : `<b>${b.done} von ${b.of}</b> Häppchen heute · noch ${b.of - b.done}`}</p></div>`;
+    foot(`<button class="btn sec" id="bpause">☕ 1 Min. Pause</button><button class="btn" id="bnext">▶ ${b.over ? "Bonus-Häppchen" : "Nächstes Häppchen"}</button>`);
+    enter(); SFX.done(); if (pct >= 80) setTimeout(() => confetti(50), 500);
+    $("#bnext").onclick = () => router(true);
+    $("#bpause").onclick = () => minuteBreak();
+  }
+  // Eine Minute Pause mit einer Sache, die wach macht
+  function minuteBreak() {
+    clearTimer();
+    const tips = ["Steh auf und streck dich", "Trink ein Glas Wasser", "Schau 20 Sekunden aus dem Fenster in die Ferne", "Atme 4 Sekunden ein, 6 Sekunden aus", "Kreis die Schultern und lockere den Nacken", "Geh ein paar Schritte durch den Raum"];
+    const tip = tips[Math.floor(Math.random() * tips.length)];
+    setHeader("Kurze Pause", "#/");
+    $("#app").innerHTML = `<div class="card donecard"><div class="breakbox" id="bbox"><b id="btime">1:00</b><span>Pause</span></div>
+      <h2 style="margin-top:14px">${esc(tip)}</h2><p class="muted">Nicht aufs Handy schauen – danach geht's mit frischem Kopf weiter.</p></div>`;
+    foot(`<button class="btn" id="bgo">▶ Weiter lernen</button>`);
+    enter();
+    $("#bgo").onclick = () => { if (location.hash === "#/lernen/mix") router(true); else go("#/lernen/mix"); };
+    const end = Date.now() + 60000;
+    timerHandle = setInterval(() => {
+      const el = $("#btime"); if (!el) return clearTimer();
+      const left = end - Date.now(); el.textContent = fmtMin(left);
+      if (left <= 0) { clearTimer(); $("#bbox").classList.add("over"); el.textContent = "Weiter!"; SFX.done(); }
+    }, 1000);
   }
 
   // ---------- Fokus-Runde ----------
@@ -870,6 +920,7 @@
       <div class="card"><h2>Wie lange?</h2><div class="fchoice" id="fmin">${[15, 25, 45].map(m => `<button class="${f.min === m ? "on" : ""}" data-m="${m}"><b>${m}</b>Min.</button>`).join("")}</div>
       <label class="frow"><input type="checkbox" id="fnoise" ${f.noise ? "checked" : ""}> 🎧 Ruhiges Rauschen im Hintergrund<span class="muted">überdeckt Geräusche um dich herum, am besten mit Kopfhörern</span></label>
       <div class="ftips"><b>So klappt's:</b><span>📵 Handy auf „Nicht stören“ stellen</span><span>💧 Wasser bereitstellen</span><span>💡 Helles Licht, nicht im Bett lernen</span><span>🚪 Andere Apps und Tabs schließen</span></div>
+      <p class="muted">📵 <b>Handy sperren:</b> Am iPhone hält dich <b>Geführter Zugriff</b> in der App: Einstellungen → Bedienungshilfen → Geführter Zugriff einschalten, dann in der App 3× die Seitentaste drücken. Zum Beenden wieder 3× drücken.${document.documentElement.requestFullscreen ? " Am PC geht die Runde in den Vollbildmodus." : ""}</p>
       <p class="muted">😴 <b>Gegen Müdigkeit:</b> Tippst du eine Minute lang nichts, klingelt die App leise und gibt dir eine kurze Aufgabe zum Wachwerden.</p></div>
       ${last ? `<p class="muted" style="text-align:center">Letzte Fokus-Runde: ${last.n} Fragen, ${last.n ? Math.round(last.r / last.n * 100) : 0} % richtig${last.a ? ", " + last.a + "× abgelenkt" : ", ohne Ablenkung 👏"}</p>` : ""}`;
     foot(`<button class="btn" id="fstart">▶ Fokus starten</button>`);
@@ -882,6 +933,7 @@
   }
   function startFocus(min, noise) {
     SFX.unlock();
+    if (matchMedia("(pointer:fine)").matches && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
     focus = { min, noise, end: Date.now() + min * 60000, n: 0, right: 0, away: 0, left: 0, act: Date.now(), nod: 0 };
     document.body.classList.add("focus");
     if (noise) NOISE.start();
@@ -912,6 +964,7 @@
     focusDone(true);
   }
   function stopFocusEffects() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     const ov = $("#wakeov"); if (ov) ov.remove();
     clearInterval(fTimer); fTimer = null; NOISE.stop(); keepAwake(false);
     document.body.classList.remove("focus"); const p = $("#fpill"); if (p) p.remove();
@@ -965,7 +1018,13 @@
     const we = $("#wakeend"); if (we) we.onclick = () => { clearInterval(again); ov.remove(); focusDone(true); };
   }
   // Ablenkungen zählen: App verlassen und nach mehr als 5 Sekunden zurückkommen
+  let leftAt = 0;
   document.addEventListener("visibilitychange", () => {
+    if (!focus && session && /^#\/lernen\//.test(location.hash)) {
+      if (document.hidden) leftAt = Date.now();
+      else if (leftAt && Date.now() - leftAt > 30000) toast("Willkommen zurück 💪 Frage " + (session.i + 1) + " von " + session.list.length);
+      if (!document.hidden) leftAt = 0;
+    }
     if (!focus) return;
     if (document.hidden) { focus.left = Date.now(); return; }
     keepAwake(true);
@@ -1692,8 +1751,11 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const conf = aiConf();
     $("#app").innerHTML = `<div class="card"><h2>🎯 Lernen</h2>
       <label>📅 Mein Prüfungstermin</label><input type="date" id="exdate" value="${esc(S.settings.examDate || "")}" min="${dayKey()}">
+      <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="think" style="width:22px;height:22px;margin:0" ${thinkOn() ? "checked" : ""}> Erst überlegen, dann Antworten zeigen</label>
+      <p class="muted">Die Antworten erscheinen erst, wenn du auf „Antworten zeigen“ tippst. So denkst du selbst nach, statt nur wiederzuerkennen.</p>
+      <label>Plan bis zum Puffer</label><select id="plan"><option value="1" ${S.settings.plan !== 2 ? "selected" : ""}>Jede Frage 1× richtig (danach wiederholen)</option><option value="2" ${S.settings.plan === 2 ? "selected" : ""}>Jede Frage 2× richtig (gründlich, viel mehr)</option></select>
       <label>Fertig sein</label><select id="buffer">${[0, 1, 2, 3, 4, 5, 7].map(n => `<option value="${n}" ${buffer() === n ? "selected" : ""}>${n ? n + (n === 1 ? " Tag" : " Tage") + " vor der Prüfung" : "bis zum Tag vor der Prüfung"}</option>`).join("")}</select>
-      <p class="muted">Dein Tagesziel rechnet die App daraus aus: alle Fragen, die noch nicht sicher sitzen (je 2× richtig), verteilt auf die Tage bis ${daysLeft() ? fmtDate(doneBy()) : "dahin"}. Die Tage danach bleiben frei zum Wiederholen. ${daysLeft() ? `Heute sind das <b>${dailyGoal()} Fragen</b>.` : ""}</p>
+      <p class="muted">Dein Tagesziel rechnet die App daraus aus: die Fragen aus deinem Plan, verteilt auf die Tage bis ${daysLeft() ? fmtDate(doneBy()) : "dahin"}. Die Tage danach bleiben frei zum Wiederholen. ${daysLeft() ? `Heute sind das <b>${dailyGoal()} Fragen</b>.` : ""}</p>
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="sound" style="width:22px;height:22px;margin:0" ${S.settings.sound !== false ? "checked" : ""}> Töne bei richtigen und falschen Antworten</label>
       <p class="muted">Die Töne sind leise und laufen über die Medienlautstärke deines Handys.</p>
 </div>
@@ -1721,6 +1783,8 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     foot("");
     $("#showc").onchange = ev => { S.settings.showCount = ev.target.checked; S.settings._t = Date.now(); save(); toast("Gespeichert"); };
     $("#sound").onchange = ev => { S.settings.sound = ev.target.checked; S.settings._t = Date.now(); save(); if (ev.target.checked) SFX.ok(); toast(ev.target.checked ? "Töne an" : "Töne aus"); };
+    $("#plan").onchange = ev => { S.settings.plan = +ev.target.value; S.settings._t = Date.now(); save(); settingsPage(); toast("Tagesziel neu berechnet: " + dailyGoal() + " Fragen"); };
+    $("#think").onchange = ev => { S.settings.think = ev.target.checked; S.settings._t = Date.now(); save(); toast(ev.target.checked ? "Erst überlegen ist an" : "Antworten werden sofort gezeigt"); };
     $("#buffer").onchange = ev => { S.settings.buffer = +ev.target.value; S.settings._t = Date.now(); save(); settingsPage(); toast("Tagesziel neu berechnet: " + dailyGoal() + " Fragen"); };
     $("#exdate").onchange = ev => { S.settings.examDate = ev.target.value || null; S.settings._t = Date.now(); save(); toast(ev.target.value ? "Prüfungstermin: " + fmtDate(ev.target.value) : "Prüfungstermin entfernt"); settingsPage(); };
     $("#onlyown").onchange = ev => { S.settings.onlyOwn = ev.target.checked; S.settings._t = Date.now(); save(); toast(ev.target.checked ? "Nur noch deine eigenen Fragen" : "Alle Fragen aktiv"); };
@@ -2021,6 +2085,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const h = location.hash;
     if (/^[1-6]$/.test(ev.key)) { const b = document.querySelectorAll("#app .ans:not([disabled])")[+ev.key - 1]; if (b && (h.startsWith("#/lernen") || h.startsWith("#/markiert") || h === "#/pruefung/laeuft")) { b.click(); ev.preventDefault(); } }
     else if ((ev.key === "v" || ev.key === "V") && $("#speak")) { $("#speak").click(); ev.preventDefault(); }
+    else if ((ev.key === "Enter" || ev.key === " ") && $("#reveal")) { $("#reveal").click(); ev.preventDefault(); }
     else if (ev.key === "Enter") { const b = $("#check:not([disabled])") || $("#next"); if (b) { b.click(); ev.preventDefault(); } }
     else if (h === "#/pruefung/laeuft" && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) { const b = $(ev.key === "ArrowRight" ? "#nextq" : "#prev:not([disabled])"); if (b) b.click(); }
   });

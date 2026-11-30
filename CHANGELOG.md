@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 3.5 vom 26.11.2026
+- **Version:** 3.6 vom 30.11.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,11 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 3.6 – 30.11.2026
+- Nutzer: liest ohne nachzudenken, wird abgelenkt, wird müde, alles ist zu viel. Neu: „Erst überlegen“ (`S.settings.think`, Standard an; `s.revealed`, Knopf `#reveal`, Leertaste/Enter), Häppchen zu 10 Fragen (`BITE`, `bite()`, `biteDone()`, `minuteBreak()`), Rückkehr-Hinweis beim Lernen nach > 30 s, Geführter-Zugriff-Tipp und Vollbild in der Fokus-Runde
+- Tagesziel-Plan `S.settings.plan`: 1 (Standard) = jede noch nicht 1× richtige Frage einmal richtig bis zum Puffer; 2 = wie bisher je 2× richtig. Beim Nutzer: 118 statt 271 Fragen pro Tag
+
 
 ### 3.5 – 26.11.2026
 - Prüfung mit dem Backup des Nutzers (1078 importierte Fragen): 20 mit Seitenrest „KATI · N“ (alte Importe vor 2.2), 132 exakte Doppelte, 1 echter Widerspruch (gleiche Frage und Antworten, andere Lösung), 23 Varianten mit anderen Antwortmöglichkeiten
