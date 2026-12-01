@@ -717,12 +717,10 @@ html.hyper .btn.sec{background:rgba(255,255,255,.08);color:#fff;box-shadow:0 5px
 html.hyper .btn:disabled{opacity:.45;box-shadow:none}
 html.hyper .btn.danger{background:linear-gradient(135deg,#FF4D7D,#C2185B)}
 /* Ausweis als Hologramm, kippt in 3D */
-html.hyper .idcard{background:linear-gradient(150deg,var(--hbg2) 0%,var(--hbg) 55%,color-mix(in srgb,var(--h3) 18%,var(--hbg)) 100%);border:1px solid rgba(255,255,255,.18);
-  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease);transform-style:preserve-3d;animation:floaty 7s ease-in-out infinite}
-html.hyper .idcard.tilting{transition:transform .08s linear;animation:none}
-@keyframes floaty{0%,100%{transform:perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(0)}50%{transform:perspective(900px) rotateX(-2deg) rotateY(4deg) translateY(-4px)}}
+html.hyper .idcard{background:linear-gradient(150deg,var(--hbg2) 0%,var(--hbg) 55%,color-mix(in srgb,var(--h3) 18%,var(--hbg)) 100%);border:1px solid rgba(255,255,255,.18);animation:cardin .7s var(--ease) both}
+@keyframes cardin{from{opacity:0;transform:perspective(900px) rotateX(-28deg) translateY(30px) scale(.96)}}
 html.hyper .idcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.35;
-  background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.55),transparent 40%),conic-gradient(from 0deg,var(--h1),var(--h4),#2EE59D,var(--h3),var(--h2),var(--h1));
+  background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 40%),conic-gradient(from 0deg,var(--h1),var(--h4),#2EE59D,var(--h3),var(--h2),var(--h1));
   background-blend-mode:screen;animation:holo 8s linear infinite}
 @keyframes holo{to{filter:hue-rotate(360deg)}}
 html.hyper .idband span{color:var(--h4)}
@@ -734,8 +732,7 @@ html.hyper .idcard .tape{background:var(--stripe)}
 html.hyper .idcard .tape i{background:linear-gradient(90deg,var(--h3),#2EE59D)}
 html.hyper .gring .val{stroke:var(--h1);filter:drop-shadow(0 0 5px var(--h1))}
 /* Fragekarte: fliegt in 3D herein, springt bei richtig, wackelt bei falsch */
-html.hyper .qcard{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s var(--ease),box-shadow .3s;border:1px solid rgba(255,255,255,.16)}
-html.hyper .qcard.tilting{transition:transform .08s linear}
+html.hyper .qcard{transition:box-shadow .3s;border:1px solid rgba(255,255,255,.16)}
 html.hyper .qcard.slidein{animation:flipin .6s var(--ease) both}
 @keyframes flipin{from{opacity:0;transform:perspective(1000px) rotateY(-75deg) translateX(40px) translateZ(-120px)}to{opacity:1}}
 html.hyper .qcard.hit{animation:jump .55s var(--ease);box-shadow:0 0 0 2px #2EE59D,0 0 40px -6px #2EE59D}
@@ -760,7 +757,7 @@ html.hyper .bites i.on{background:linear-gradient(135deg,var(--h1),var(--h4));bo
 html.hyper .breakbox{background:linear-gradient(160deg,#2EE59D,var(--h3))}
 html.hyper input,html.hyper select,html.hyper textarea{background:rgba(255,255,255,.07);color:var(--text);border-color:var(--line)}
 @media (prefers-reduced-motion:reduce){
-  #fx i,#fx .floor,html.hyper header,html.hyper .btn.big,html.hyper .idcard,html.hyper .idcard::after,html.hyper .idphoto .shield,html.hyper .ans,html.hyper .qcard.slidein,html.hyper .qcard.hit,html.hyper .qcard.miss,html.hyper .fbig{animation:none}
+  #fx i,#fx .floor,html.hyper header,html.hyper .btn.big,html.hyper .idcard,html.hyper #app.enter,html.hyper .wave,.sparks i,html.hyper .idcard .pct,html.hyper .idcard::after,html.hyper .idphoto .shield,html.hyper .ans,html.hyper .qcard.slidein,html.hyper .qcard.hit,html.hyper .qcard.miss,html.hyper .fbig{animation:none}
 }
 
 /* Farbwelten für Hyper: html[data-hue=…] */
@@ -778,3 +775,28 @@ html.hyper .btn.sec{color:#fff}
 .huepick button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--text)}
 html.hyper[data-hue=toxic] header,html.hyper[data-hue=gold] header{color:var(--hfg)}
 html.hyper[data-hue=toxic] header *,html.hyper[data-hue=gold] header *{color:var(--hfg)}
+
+/* ---------- 4.1 Effekte statt wackelnder Flächen ---------- */
+/* Seitenwechsel: Inhalt kommt in 3D aus der Tiefe */
+html.hyper #app.enter{animation:depthin .5s var(--ease) both}
+@keyframes depthin{from{opacity:0;transform:perspective(1100px) translateZ(-140px) rotateX(10deg)}}
+/* 3D-Zahl: Prozent wie aus dem Ausweis gestanzt, mit Tiefe */
+html.hyper .idcard .pct{text-shadow:1px 1px 0 var(--h2),2px 2px 0 var(--h2),3px 3px 0 var(--hdeep),4px 4px 0 var(--hdeep),5px 5px 0 var(--hdeep),6px 6px 14px rgba(0,0,0,.6)}
+html.hyper .tinfo>b,html.hyper .btn.big{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+/* Lichtwelle beim Antippen */
+html.hyper .wave{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 35%,transparent 65%);transform:scale(0);animation:wave .6s ease-out forwards;z-index:0}
+@keyframes wave{to{transform:scale(1);opacity:0}}
+/* Funkenregen in 3D bei richtigen Antworten */
+.sparks{position:fixed;width:0;height:0;z-index:90;pointer-events:none;perspective:600px}
+.sparks i{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;box-shadow:0 0 10px currentColor;animation:spark .9s cubic-bezier(.15,.7,.3,1) forwards}
+.sparks i:nth-child(3n){width:5px;height:12px;border-radius:2px}
+@keyframes spark{from{transform:translate3d(0,0,0) scale(1);opacity:1}to{transform:translate3d(var(--x),var(--y),var(--z)) scale(.2) rotate(540deg);opacity:0}}
+/* Glanzstreifen über dem großen Knopf, wenn die Seite erscheint */
+html.hyper .btn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:shine 1.2s .5s var(--ease) both;pointer-events:none}
+html.hyper .btn.big{position:relative;overflow:hidden}
+@keyframes shine{to{transform:translateX(120%)}}
+/* Kacheln kommen nacheinander in 3D herein */
+html.hyper .grid2 .tile{animation:tilein .5s var(--ease) both}
+html.hyper .grid2 .tile:nth-child(2){animation-delay:.06s}html.hyper .grid2 .tile:nth-child(3){animation-delay:.12s}html.hyper .grid2 .tile:nth-child(4){animation-delay:.18s}
+@keyframes tilein{from{opacity:0;transform:perspective(700px) rotateY(-35deg) translateZ(-40px)}}
+@media (prefers-reduced-motion:reduce){ .sparks,html.hyper .wave{display:none} html.hyper .btn.big::after,html.hyper .grid2 .tile{animation:none} }

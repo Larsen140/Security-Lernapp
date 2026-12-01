@@ -120,18 +120,29 @@
   applyLook();
   const HUES = [["neon", "Neon", "#FF2E88,#7B3CFF,#00D4FF"], ["blaulicht", "Blaulicht", "#2F7BFF,#1238B8,#FF3B4A"], ["sunset", "Sunset", "#FF5E3A,#E0217A,#FFB23D"],
     ["ozean", "Ozean", "#00B8FF,#0055E0,#00E5B0"], ["toxic", "Toxic", "#9DFF2E,#00B37A,#E6FF5C"], ["gold", "Gold", "#FFC22E,#FF7A00,#FF4D6A"]];
-  // Karten mit data-tilt kippen in 3D mit dem Finger oder der Maus mit
-  let tiltEl = null;
-  document.addEventListener("pointermove", ev => {
+  // Effekte bei Aktionen (nur im Hyper-Look): Lichtwelle beim Tippen, Funkenregen bei richtigen Antworten
+  document.addEventListener("pointerdown", ev => {
     if (!isHyper() || calm()) return;
-    const el = ev.target.closest && ev.target.closest("[data-tilt]");
-    if (tiltEl && tiltEl !== el) { tiltEl.style.removeProperty("--rx"); tiltEl.style.removeProperty("--ry"); tiltEl.classList.remove("tilting"); }
-    tiltEl = el; if (!el) return;
-    const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
-    el.classList.add("tilting"); el.style.setProperty("--rx", (-y * 14).toFixed(2) + "deg"); el.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
-    el.style.setProperty("--gx", ((x + .5) * 100).toFixed(1) + "%"); el.style.setProperty("--gy", ((y + .5) * 100).toFixed(1) + "%");
+    const el = ev.target.closest && ev.target.closest(".btn, .ans, .tile, .examcard, .tipcard, .tabs a, .huepick button");
+    if (!el || el.disabled) return;
+    const r = el.getBoundingClientRect(), w = document.createElement("span"), d = Math.max(r.width, r.height) * 2.2;
+    w.className = "wave"; w.style.cssText = `width:${d}px;height:${d}px;left:${ev.clientX - r.left - d / 2}px;top:${ev.clientY - r.top - d / 2}px`;
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    el.style.overflow = "hidden"; el.appendChild(w); setTimeout(() => w.remove(), 650);
   }, { passive: true });
-  ["pointerleave", "pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { if (tiltEl) { tiltEl.style.removeProperty("--rx"); tiltEl.style.removeProperty("--ry"); tiltEl.classList.remove("tilting"); tiltEl = null; } }, { passive: true }));
+  function sparks(el, good) {
+    if (!isHyper() || calm() || !el) return;
+    const r = el.getBoundingClientRect(), box = document.createElement("div"); box.className = "sparks";
+    box.style.left = r.left + r.width / 2 + "px"; box.style.top = r.top + r.height / 2 + "px";
+    const cs = getComputedStyle(document.documentElement), cols = good ? ["--h1", "--h3", "--h4", "--green"].map(v => cs.getPropertyValue(v).trim() || "#fff") : ["#FF4D7D", "#ff8aa8"];
+    for (let i = 0; i < (good ? 26 : 10); i++) {
+      const p = document.createElement("i"), a = Math.random() * Math.PI * 2, dist = (good ? 70 : 40) + Math.random() * (good ? 110 : 40);
+      p.style.setProperty("--x", Math.cos(a) * dist + "px"); p.style.setProperty("--y", Math.sin(a) * dist + "px"); p.style.setProperty("--z", (Math.random() * 300 - 100) + "px");
+      p.style.background = p.style.color = cols[i % cols.length]; p.style.animationDelay = Math.random() * .08 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 1100);
+  }
 
   const BITE = 10;
   function bite() {
@@ -299,7 +310,7 @@
     const run = exam && !exam.done ? exam : null;
     const st = streak(), td = today(), goal = dailyGoal(), gpct = Math.min(100, td / goal * 100);
     let html = `${run ? `<button class="resume" data-go="#/pruefung/laeuft"><b>📝 Prüfung läuft</b><span>Frage ${run.i + 1} von ${run.list.length} · noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Min. · Weiter ▶</span></button>` : ""}
-      <div class="badge idcard" data-tilt>
+      <div class="badge idcard">
       <div class="idband"><span>Lernausweis</span><em>Sachkunde § 34a GewO</em></div>
       <div class="idbody">
         <div class="idphoto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="trk" cx="42" cy="42" r="38"/><circle class="val" id="pring" cx="42" cy="42" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8" data-off="${(238.8 * (1 - Math.min(100, pct) / 100)).toFixed(1)}"/></svg>
@@ -758,7 +769,7 @@
     let html = `${seg}
       <div class="qhead"><span><span class="qn">Frage <b>${s.i + 1}</b>/${s.list.length}</span><span class="pill">${t ? t.short : ""}</span>${q.own ? '<span class="pill">eigene</span>' : ""}${s.again && s.again[s.i] ? '<span class="pill again">🔁 nochmal</span>' : ""}</span>
       <span>${speakBtn("l")} <button class="flagbtn" id="aiq">🤖 KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">⭐ ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
-      <div class="card qcard" data-tilt>${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
+      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
     s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
@@ -785,7 +796,7 @@
     html += `</div>`;
     $("#app").innerHTML = html;
     if (s.slide) { s.slide = false; const cd = $("#app .card"); if (cd) cd.classList.add("slidein"); SFX.whoosh(); }
-    if (s.hitFx) { const qc = $(".qcard"); if (qc) qc.classList.add(s.hitFx); s.hitFx = null; }
+    if (s.hitFx) { const qc = $(".qcard"); if (qc) qc.classList.add(s.hitFx); sparks($(".ans.ok.sel") || $(".ans.bad") || qc, s.hitFx === "hit"); s.hitFx = null; }
     $("#flag").onclick = () => { if (S.flags[q.id]) { delete S.flags[q.id]; forget("f:" + q.id); } else S.flags[q.id] = Date.now(); save(); renderQ(); };
     $("#aiq").onclick = () => openAI(q, s.checked ? s.sel : null, s.order);
     const gb = $("#guess"); if (gb) gb.onclick = () => {

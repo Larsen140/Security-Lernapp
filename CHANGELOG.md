@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 4.0 vom 01.12.2026
+- **Version:** 4.1 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,10 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.1 – 01.12.2026
+- Nutzer fand das Kippen/Schweben der Flächen blöd: Neigen (`data-tilt`) und Schweben des Ausweises entfernt. Stattdessen Effekte bei Aktionen: Lichtwelle `.wave` beim Antippen, `sparks()` (3D-Funken) bei richtig/falsch, Seitenwechsel `depthin`, Kacheln `tilein`, Glanz über `.btn.big`, 3D-Zahl per `text-shadow`
+
 
 ### 4.0 – 01.12.2026
 - Look „Hyper“ (Standard, `S.settings.look`, „klassisch“ schaltet zurück): `html.hyper`, Hintergrund `#fx` (Farbwolken + Synthwave-Boden), Glas-Karten, 3D-Knöpfe, Hologramm-Ausweis mit Neigen (`[data-tilt]`, `--rx/--ry/--gx/--gy` per Pointer), 3D-Eingang der Fragen (`.slidein`), `.hit`/`.miss`-Effekte, Antworten mit gestaffeltem Aufklappen

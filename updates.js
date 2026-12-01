@@ -2,6 +2,15 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.1", d: "2026-12-01", items: [
+      "Die Flächen wackeln und kippen nicht mehr. Stattdessen gibt es Effekte, wenn du etwas tust",
+      "Richtige Antwort: Funkenregen in 3D aus der Antwort heraus. Falsche Antwort: kurzer roter Funkenstoß",
+      "Beim Antippen von Knöpfen, Antworten und Kacheln läuft eine Lichtwelle über die Fläche",
+      "Seitenwechsel kommen in 3D aus der Tiefe, die Kacheln klappen nacheinander herein, über „Nächstes Häppchen“ läuft ein Glanzstreifen",
+      "Dein Lernstand in Prozent ist jetzt eine 3D-Zahl mit Tiefe"
+    ]
+  },
+  {
     v: "4.0", d: "2026-12-01", items: [
       "Neues Design „Hyper“: bunte Farbwolken, ein leuchtendes Gitter im Hintergrund und Glas-Karten",
       "Der Lernausweis ist jetzt ein Hologramm: Er schwebt in 3D, kippt mit dem Finger mit, das Schild dreht sich",
