@@ -661,3 +661,120 @@ header h1{font-size:24px}
 /* ---------- Abkürzungen ausgeschrieben (3.8) ---------- */
 .abx{color:var(--muted);font-weight:400;font-size:.92em;white-space:normal}
 .ans.sel .abx,.ans.ok .abx,.ans.bad .abx{color:inherit;opacity:.8}
+
+/* =========================================================
+   Look „Hyper“ (ab 4.0): bunt, 3D, Bewegung. html.hyper
+   Dunkles Violett als Grund, Neon-Pink, Cyan, Violett, Gelb.
+   Hintergrund #fx: weiche Farbwolken + Synthwave-Gitterboden.
+   ========================================================= */
+html.hyper{
+  --bg:var(--hbg); --card:color-mix(in srgb,var(--hbg2) 72%,transparent); --text:#F5F2FF; --muted:#BDB4E6; --line:rgba(255,255,255,.13);
+  --grey:rgba(255,255,255,.14); --primary:#7FDBFF; --signal:var(--h4); --ink:#120A33; --ink-2:#1E1150;
+  --green:#2EE59D; --yellow:var(--h4); --red:#FF4D7D; --green-bg:rgba(46,229,157,.16); --red-bg:rgba(255,77,125,.16); --sel-bg:rgba(127,219,255,.16);
+  --pink:var(--h1); --cyan:var(--h3); --violet:var(--h2);
+  --btn-bg:linear-gradient(135deg,var(--h1),var(--h2)); --btn-fg:#fff;
+  --stripe:repeating-linear-gradient(-45deg,var(--h1) 0 10px,var(--h2) 10px 20px,var(--h3) 20px 30px);
+  --shadow:0 18px 40px -22px rgba(0,0,0,.8);
+  color-scheme:dark; background:var(--hbg)
+}
+html.hyper body{background:transparent}
+#fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,var(--hbg2) 0%,var(--hbg) 60%)}
+#fx i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform;animation:blob 22s ease-in-out infinite alternate}
+#fx .b1{background:var(--h1);left:-30vmax;top:-25vmax}
+#fx .b2{background:var(--h3);right:-35vmax;top:10vh;animation-duration:26s;animation-delay:-6s;opacity:.38}
+#fx .b3{background:var(--h2);left:-10vmax;bottom:-40vmax;animation-duration:30s;animation-delay:-12s}
+#fx .b4{background:var(--h4);right:-25vmax;bottom:-45vmax;width:45vmax;height:45vmax;opacity:.22;animation-duration:19s}
+@keyframes blob{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.9)}}
+#fx .floor{position:absolute;left:-50%;right:-50%;bottom:-6vh;height:46vh;transform:perspective(320px) rotateX(62deg);transform-origin:50% 100%;
+  background:linear-gradient(color-mix(in srgb,var(--h3) 55%,transparent) 2px,transparent 2px) 0 0/100% 46px,linear-gradient(90deg,color-mix(in srgb,var(--h1) 50%,transparent) 2px,transparent 2px) 0 0/46px 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:floor 2.4s linear infinite;opacity:.55}
+@keyframes floor{to{background-position:0 46px,0 0}}
+/* Kopfzeile und Navigation */
+html.hyper header{background:linear-gradient(100deg,var(--h1),var(--h2) 45%,var(--h3));background-size:200% 100%;animation:hshift 10s ease-in-out infinite alternate;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--h1) 60%,transparent)}
+@keyframes hshift{to{background-position:100% 0}}
+html.hyper header::after{background:var(--stripe);opacity:.9}
+html.hyper .tabs{background:color-mix(in srgb,var(--hbg) 75%,transparent);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-color:rgba(255,255,255,.14)}
+html.hyper .tabs a{color:#BDB4E6}
+html.hyper .tabs a.on{color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 55%,transparent),color-mix(in srgb,var(--h2) 55%,transparent));box-shadow:0 0 18px -4px color-mix(in srgb,var(--h1) 80%,transparent)}
+/* Glas-Karten */
+html.hyper .card,html.hyper .tile,html.hyper .examcard,html.hyper .tipcard,html.hyper .todaycard,html.hyper .topic,html.hyper details.setsec,html.hyper .ans,html.hyper .think,html.hyper .why{
+  background:var(--card);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid var(--line);box-shadow:var(--shadow)}
+html.hyper .tipcard{border-left:5px solid var(--h4)}
+/* Kacheln: jede in ihrer Farbe */
+html.hyper .grid2 .tile:nth-child(1) .big{background:linear-gradient(135deg,var(--h1),var(--h4))}
+html.hyper .grid2 .tile:nth-child(2) .big{background:linear-gradient(135deg,var(--h3),#2EE59D)}
+html.hyper .grid2 .tile:nth-child(3) .big{background:linear-gradient(135deg,var(--h2),var(--h1))}
+html.hyper .grid2 .tile:nth-child(4) .big{background:linear-gradient(135deg,var(--h4),var(--h4))}
+html.hyper .examcard .big{background:linear-gradient(135deg,var(--h2),var(--h3))}
+html.hyper .focuscard .big{background:linear-gradient(135deg,var(--h1),var(--h2))}
+html.hyper .tile,html.hyper .examcard,html.hyper .tipcard,html.hyper .btn{transition:transform .18s var(--ease),box-shadow .18s}
+html.hyper .tile:active,html.hyper .examcard:active,html.hyper .tipcard:active{transform:perspective(600px) translateZ(-30px) rotateX(6deg)}
+/* 3D-Knöpfe */
+html.hyper .btn{background:var(--btn-bg);color:#fff;border:0;box-shadow:0 6px 0 var(--hdeep),0 14px 28px -10px color-mix(in srgb,var(--h1) 70%,transparent);transform:translateY(0)}
+html.hyper .btn:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--hdeep),0 6px 14px -8px color-mix(in srgb,var(--h1) 70%,transparent)}
+html.hyper .btn.big{background:linear-gradient(120deg,var(--h1),var(--h2) 50%,var(--h3));background-size:200% 100%;animation:hshift 6s ease-in-out infinite alternate}
+html.hyper .btn.sec{background:rgba(255,255,255,.08);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
+html.hyper .btn:disabled{opacity:.45;box-shadow:none}
+html.hyper .btn.danger{background:linear-gradient(135deg,#FF4D7D,#C2185B)}
+/* Ausweis als Hologramm, kippt in 3D */
+html.hyper .idcard{background:linear-gradient(150deg,var(--hbg2) 0%,var(--hbg) 55%,color-mix(in srgb,var(--h3) 18%,var(--hbg)) 100%);border:1px solid rgba(255,255,255,.18);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease);transform-style:preserve-3d;animation:floaty 7s ease-in-out infinite}
+html.hyper .idcard.tilting{transition:transform .08s linear;animation:none}
+@keyframes floaty{0%,100%{transform:perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(0)}50%{transform:perspective(900px) rotateX(-2deg) rotateY(4deg) translateY(-4px)}}
+html.hyper .idcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.35;
+  background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.55),transparent 40%),conic-gradient(from 0deg,var(--h1),var(--h4),#2EE59D,var(--h3),var(--h2),var(--h1));
+  background-blend-mode:screen;animation:holo 8s linear infinite}
+@keyframes holo{to{filter:hue-rotate(360deg)}}
+html.hyper .idband span{color:var(--h4)}
+html.hyper .idcard .pct small{color:var(--h3)}
+html.hyper .idphoto .val{stroke:url(#none);stroke:var(--h3);filter:drop-shadow(0 0 6px var(--h3))}
+html.hyper .idphoto .shield{stroke:var(--h4);fill:color-mix(in srgb,var(--h1) 25%,transparent);animation:spin3d 6s linear infinite;transform-style:preserve-3d}
+@keyframes spin3d{to{transform:rotateY(360deg)}}
+html.hyper .idcard .tape{background:var(--stripe)}
+html.hyper .idcard .tape i{background:linear-gradient(90deg,var(--h3),#2EE59D)}
+html.hyper .gring .val{stroke:var(--h1);filter:drop-shadow(0 0 5px var(--h1))}
+/* Fragekarte: fliegt in 3D herein, springt bei richtig, wackelt bei falsch */
+html.hyper .qcard{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s var(--ease),box-shadow .3s;border:1px solid rgba(255,255,255,.16)}
+html.hyper .qcard.tilting{transition:transform .08s linear}
+html.hyper .qcard.slidein{animation:flipin .6s var(--ease) both}
+@keyframes flipin{from{opacity:0;transform:perspective(1000px) rotateY(-75deg) translateX(40px) translateZ(-120px)}to{opacity:1}}
+html.hyper .qcard.hit{animation:jump .55s var(--ease);box-shadow:0 0 0 2px #2EE59D,0 0 40px -6px #2EE59D}
+html.hyper .qcard.miss{animation:shake3d .5s;box-shadow:0 0 0 2px #FF4D7D,0 0 40px -6px #FF4D7D}
+@keyframes jump{30%{transform:perspective(1000px) translateY(-10px) translateZ(40px) rotateX(6deg)}60%{transform:perspective(1000px) translateY(2px)}}
+@keyframes shake3d{20%{transform:perspective(1000px) rotateY(-8deg) translateX(-8px)}40%{transform:perspective(1000px) rotateY(7deg) translateX(7px)}60%{transform:perspective(1000px) rotateY(-4deg) translateX(-4px)}80%{transform:perspective(1000px) rotateY(2deg)}}
+html.hyper .ans{animation:ansin .45s var(--ease) both;animation-delay:calc(var(--k,0) * 70ms)}
+@keyframes ansin{from{opacity:0;transform:perspective(700px) rotateX(-40deg) translateY(16px)}}
+html.hyper .ans .box{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+html.hyper .ans.sel{border-color:var(--h3);box-shadow:0 0 0 2px var(--h3),0 0 26px -6px var(--h3)}
+html.hyper .ans.sel .box{background:var(--h3);color:var(--hbg)}
+html.hyper .ans.ok{border-color:#2EE59D;box-shadow:0 0 0 2px #2EE59D,0 0 26px -6px #2EE59D}
+html.hyper .ans.ok .box{background:#2EE59D;color:var(--hbg)}
+html.hyper .ans.bad{border-color:#FF4D7D;box-shadow:0 0 0 2px #FF4D7D,0 0 26px -6px #FF4D7D}
+html.hyper .ans.bad .box{background:#FF4D7D;color:#fff}
+html.hyper .seg i.on,html.hyper .seg i.ok{background:#2EE59D}
+html.hyper .combo{background:linear-gradient(135deg,var(--h4),var(--h1));color:#fff;box-shadow:0 0 20px -4px var(--h1)}
+html.hyper .toast{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;box-shadow:0 14px 30px -12px color-mix(in srgb,var(--h1) 80%,transparent)}
+html.hyper .sticky-foot{background:linear-gradient(to top,color-mix(in srgb,var(--hbg) 95%,transparent) 40%,transparent)}
+html.hyper .fbig{animation:pop .5s var(--ease),spin3d 2.5s var(--ease) .3s}
+html.hyper .bites i.on{background:linear-gradient(135deg,var(--h1),var(--h4));box-shadow:0 0 10px -2px var(--h1)}
+html.hyper .breakbox{background:linear-gradient(160deg,#2EE59D,var(--h3))}
+html.hyper input,html.hyper select,html.hyper textarea{background:rgba(255,255,255,.07);color:var(--text);border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){
+  #fx i,#fx .floor,html.hyper header,html.hyper .btn.big,html.hyper .idcard,html.hyper .idcard::after,html.hyper .idphoto .shield,html.hyper .ans,html.hyper .qcard.slidein,html.hyper .qcard.hit,html.hyper .qcard.miss,html.hyper .fbig{animation:none}
+}
+
+/* Farbwelten für Hyper: html[data-hue=…] */
+html.hyper{--h1:#FF2E88;--h2:#7B3CFF;--h3:#00D4FF;--h4:#FFD23F;--hbg:#0A0620;--hbg2:#1B0F4A;--hdeep:#3E1A8A;--hfg:#fff}
+html.hyper[data-hue=blaulicht]{--h1:#2F7BFF;--h2:#1238B8;--h3:#FF3B4A;--h4:#9FC4FF;--hbg:#040A1A;--hbg2:#0D1D48;--hdeep:#0A1F66}
+html.hyper[data-hue=sunset]{--h1:#FF5E3A;--h2:#E0217A;--h3:#FFB23D;--h4:#FFE07A;--hbg:#17060F;--hbg2:#3A0D26;--hdeep:#7A1238}
+html.hyper[data-hue=ozean]{--h1:#00B8FF;--h2:#0055E0;--h3:#00E5B0;--h4:#A6FF6B;--hbg:#020F21;--hbg2:#062E4D;--hdeep:#003A8C}
+html.hyper[data-hue=toxic]{--h1:#9DFF2E;--h2:#00B37A;--h3:#E6FF5C;--h4:#FF4FE3;--hbg:#04120A;--hbg2:#0D2B19;--hdeep:#00593C;--hfg:#04120A}
+html.hyper[data-hue=gold]{--h1:#FFC22E;--h2:#FF7A00;--h3:#FFE9A8;--h4:#FF4D6A;--hbg:#110B02;--hbg2:#2C1F07;--hdeep:#8A4A00;--hfg:#110B02}
+html.hyper .btn,html.hyper .toast,html.hyper .tabs a.on{color:var(--hfg)}
+html.hyper .btn.sec{color:#fff}
+.huepick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.huepick button{border:2px solid var(--line);border-radius:14px;padding:10px 6px 8px;background:var(--card);color:var(--text);font:600 14px var(--body);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.huepick button i{display:block;width:100%;height:22px;border-radius:8px}
+.huepick button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--text)}
+html.hyper[data-hue=toxic] header,html.hyper[data-hue=gold] header{color:var(--hfg)}
+html.hyper[data-hue=toxic] header *,html.hyper[data-hue=gold] header *{color:var(--hfg)}

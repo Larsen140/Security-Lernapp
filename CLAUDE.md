@@ -33,7 +33,8 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 
 ## Design
 - Thema „Nachtschicht“: `--ink` Nachtblau, `--signal` Signalgelb, Absperrband-Streifen `--stripe` (Kopfzeile, Lernstand, Fortschritt, Chat-Kopf). Hell = „Tagschicht“.
-- Ab 3.0 „Lernausweis“: Lernstand als Dienstausweis (`.idcard` mit Guilloche-Muster, Schild-Ring `#pring`). Das ist das eine auffällige Element; der Rest bleibt ruhig (Linien statt Schatten). Keine Großbuchstaben-Überschriften.
+- Ab 3.0 „Lernausweis“: Lernstand als Dienstausweis (`.idcard` mit Guilloche-Muster, Schild-Ring `#pring`). Keine Großbuchstaben-Überschriften.
+- Ab 4.0 Standard-Look „Hyper“ (Nutzerwunsch: „3D, viele Farben, Sounds, richtig heftig“; ruhige Entwürfe gefielen nicht). Alles unter `html.hyper` am Ende von `styles.css`, Farben nur über `--h1…--h4/--hbg/--hbg2/--hdeep/--hfg` (Farbwelten `html[data-hue]`). Neue Farben dort als Variablen, nie fest. „Klassisch“ = der alte Look ohne `html.hyper`.
 - Schrift Barlow / Barlow Condensed (OFL) als `font-*.woff2` im Root, in `sw.js` `FILES` eingetragen.
 - Animationen nur bei Nutzeraktionen; `prefers-reduced-motion` schaltet sie ab.
 - KI-Chat streamt über `streamGenerateContent?alt=sse`; bei Fehler ohne Text Rückfall auf `callAI` (mit Modellwechsel).

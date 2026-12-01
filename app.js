@@ -105,6 +105,34 @@
     try { localStorage.setItem("slapp-goal", JSON.stringify({ day: k, d: S.settings.examDate, b: buffer(), p: twice ? 2 : 1, n })); } catch (e) {}
     return n;
   }
+  // ---------- Look „Hyper“: Farben, 3D, Bewegung (Standard), „Klassisch“ = ruhiges Nachtschicht-Design ----------
+  const isHyper = () => S.settings.look !== "klassisch";
+  function applyLook() {
+    document.documentElement.classList.toggle("hyper", isHyper());
+    if (S.settings.hue && S.settings.hue !== "neon") document.documentElement.dataset.hue = S.settings.hue; else delete document.documentElement.dataset.hue;
+    if (isHyper() && !document.getElementById("fx")) {
+      const fx = document.createElement("div"); fx.id = "fx"; fx.setAttribute("aria-hidden", "true");
+      fx.innerHTML = '<i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><div class="floor"></div>';
+      document.body.prepend(fx);
+    }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = isHyper() ? (getComputedStyle(document.documentElement).getPropertyValue("--hbg").trim() || "#0A0620") : "#0D1B2E";
+  }
+  applyLook();
+  const HUES = [["neon", "Neon", "#FF2E88,#7B3CFF,#00D4FF"], ["blaulicht", "Blaulicht", "#2F7BFF,#1238B8,#FF3B4A"], ["sunset", "Sunset", "#FF5E3A,#E0217A,#FFB23D"],
+    ["ozean", "Ozean", "#00B8FF,#0055E0,#00E5B0"], ["toxic", "Toxic", "#9DFF2E,#00B37A,#E6FF5C"], ["gold", "Gold", "#FFC22E,#FF7A00,#FF4D6A"]];
+  // Karten mit data-tilt kippen in 3D mit dem Finger oder der Maus mit
+  let tiltEl = null;
+  document.addEventListener("pointermove", ev => {
+    if (!isHyper() || calm()) return;
+    const el = ev.target.closest && ev.target.closest("[data-tilt]");
+    if (tiltEl && tiltEl !== el) { tiltEl.style.removeProperty("--rx"); tiltEl.style.removeProperty("--ry"); tiltEl.classList.remove("tilting"); }
+    tiltEl = el; if (!el) return;
+    const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+    el.classList.add("tilting"); el.style.setProperty("--rx", (-y * 14).toFixed(2) + "deg"); el.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
+    el.style.setProperty("--gx", ((x + .5) * 100).toFixed(1) + "%"); el.style.setProperty("--gy", ((y + .5) * 100).toFixed(1) + "%");
+  }, { passive: true });
+  ["pointerleave", "pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { if (tiltEl) { tiltEl.style.removeProperty("--rx"); tiltEl.style.removeProperty("--ry"); tiltEl.classList.remove("tilting"); tiltEl = null; } }, { passive: true }));
+
   const BITE = 10;
   function bite() {
     const goal = dailyGoal(), td = today(), of = Math.max(1, Math.ceil(goal / BITE));
@@ -194,6 +222,16 @@
       combo(n) { if (on()) tone(880 * Math.pow(2, Math.min(n, 12) / 12), 0.2, 0.3, "sine", 0.035, 0, true); },
       done() { if (on()) [523, 659, 784].forEach((f, i) => tone(f, i * 0.11, 0.45, "sine", 0.05, 0, true)); },
       pass() { if (on()) [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, i === 3 ? 1.1 : 0.4, "sine", 0.06, 0, true)); buzz([20, 60, 20, 60, 60]); },
+      // Wusch beim Wechsel zur nächsten Frage (gefiltertes Rauschen, das nach oben zieht)
+      whoosh() {
+        if (!on()) return; const a = ac(); if (!a) return; const b = bus(a);
+        const len = Math.floor(a.sampleRate * 0.32), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+        const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+        bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(3200, t + 0.3);
+        g.gain.value = 0.16; src.buffer = buf; src.connect(bp); bp.connect(g); g.connect(b.dry); src.start(t);
+      },
+      sparkle() { if (on()) [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.12 + i * 0.045, 0.25, "sine", 0.022, 0, true)); },
       goal() { if (on()) [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.08, i === 3 ? 0.9 : 0.3, "sine", 0.045, 0, true)); buzz([15, 40, 15, 40, 40]); },
       // Weckton: zwei helle Glockenschläge, auch bei ausgeschalteten Tönen (nur in der Fokus-Runde)
       alarm() { [[880, 0], [1175, 0.18], [880, 0.5], [1175, 0.68]].forEach(([f, t]) => tone(f, t, 0.35, "sine", 0.12)); },
@@ -261,7 +299,7 @@
     const run = exam && !exam.done ? exam : null;
     const st = streak(), td = today(), goal = dailyGoal(), gpct = Math.min(100, td / goal * 100);
     let html = `${run ? `<button class="resume" data-go="#/pruefung/laeuft"><b>📝 Prüfung läuft</b><span>Frage ${run.i + 1} von ${run.list.length} · noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Min. · Weiter ▶</span></button>` : ""}
-      <div class="badge idcard">
+      <div class="badge idcard" data-tilt>
       <div class="idband"><span>Lernausweis</span><em>Sachkunde § 34a GewO</em></div>
       <div class="idbody">
         <div class="idphoto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="trk" cx="42" cy="42" r="38"/><circle class="val" id="pring" cx="42" cy="42" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8" data-off="${(238.8 * (1 - Math.min(100, pct) / 100)).toFixed(1)}"/></svg>
@@ -720,7 +758,7 @@
     let html = `${seg}
       <div class="qhead"><span><span class="qn">Frage <b>${s.i + 1}</b>/${s.list.length}</span><span class="pill">${t ? t.short : ""}</span>${q.own ? '<span class="pill">eigene</span>' : ""}${s.again && s.again[s.i] ? '<span class="pill again">🔁 nochmal</span>' : ""}</span>
       <span>${speakBtn("l")} <button class="flagbtn" id="aiq">🤖 KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">⭐ ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
-      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
+      <div class="card qcard" data-tilt>${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
     s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
@@ -746,7 +784,8 @@
     }
     html += `</div>`;
     $("#app").innerHTML = html;
-    if (s.slide) { s.slide = false; const cd = $("#app .card"); if (cd) cd.classList.add("slidein"); }
+    if (s.slide) { s.slide = false; const cd = $("#app .card"); if (cd) cd.classList.add("slidein"); SFX.whoosh(); }
+    if (s.hitFx) { const qc = $(".qcard"); if (qc) qc.classList.add(s.hitFx); s.hitFx = null; }
     $("#flag").onclick = () => { if (S.flags[q.id]) { delete S.flags[q.id]; forget("f:" + q.id); } else S.flags[q.id] = Date.now(); save(); renderQ(); };
     $("#aiq").onclick = () => openAI(q, s.checked ? s.sel : null, s.order);
     const gb = $("#guess"); if (gb) gb.onclick = () => {
@@ -777,7 +816,8 @@
     const ch = $("#check"); if (ch) ch.onclick = () => {
       s.checked = true; s.just = true; const ok = s.idk !== s.i && isRight(q, s.sel);
       s.hist.push(ok);
-      if (ok) { s.right++; s.combo++; s.best = Math.max(s.best, s.combo); SFX.ok(); if (s.combo >= 3) SFX.combo(s.combo); } else { s.combo = 0; SFX.bad(); }
+      if (ok) { s.right++; s.combo++; s.best = Math.max(s.best, s.combo); SFX.ok(); if (isHyper()) SFX.sparkle(); if (s.combo >= 3) SFX.combo(s.combo); } else { s.combo = 0; SFX.bad(); }
+      s.hitFx = ok ? "hit" : "miss";
       // Falsch beantwortet: Die Frage kommt in dieser Runde nach 3 anderen Fragen noch einmal (einmal pro Frage)
       if (!ok) requeue(s, q);
       record(q, ok); if (s.focus && focus) { focus.n++; if (ok) focus.right++; } renderQ();
@@ -1783,6 +1823,8 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <p class="muted">Die Töne sind leise und laufen über die Medienlautstärke deines Handys.</p>
 </div>
       <div class="card"><h2>🔢 Anzeige</h2>
+      <label>Design</label><select id="look"><option value="hyper" ${isHyper() ? "selected" : ""}>Hyper – bunt, 3D und Bewegung</option><option value="klassisch" ${isHyper() ? "" : "selected"}>Klassisch – ruhig, Nachtblau und Gelb</option></select>
+      ${isHyper() ? `<label>Farben</label><div class="huepick">${HUES.map(([id, n, c]) => `<button type="button" data-hue="${id}" class="${(S.settings.hue || "neon") === id ? "on" : ""}" aria-pressed="${(S.settings.hue || "neon") === id}"><i style="background:linear-gradient(120deg,${c})"></i>${n}</button>`).join("")}</div>` : ""}
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="showc" style="width:22px;height:22px;margin:0" ${S.settings.showCount ? "checked" : ""}> Anzahl der richtigen Antworten bei jeder Frage anzeigen</label>
       <p class="muted">In der echten IHK-Prüfung wird das nicht angezeigt. Schalte es zum Üben ein und für eine realistische Prüfung aus.</p></div>
       <div class="card"><h2>📚 Fragen</h2>
@@ -1806,6 +1848,11 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     foot("");
     $("#showc").onchange = ev => { S.settings.showCount = ev.target.checked; S.settings._t = Date.now(); save(); toast("Gespeichert"); };
     $("#sound").onchange = ev => { S.settings.sound = ev.target.checked; S.settings._t = Date.now(); save(); if (ev.target.checked) SFX.ok(); toast(ev.target.checked ? "Töne an" : "Töne aus"); };
+    $("#look").onchange = ev => { S.settings.look = ev.target.value; S.settings._t = Date.now(); save(); applyLook(); SFX.whoosh(); toast(isHyper() ? "Hyper-Design an 🚀" : "Klassisches Design"); settingsPage(); };
+    document.querySelectorAll(".huepick button").forEach(b => b.onclick = () => {
+      S.settings.hue = b.dataset.hue; S.settings._t = Date.now(); save(); applyLook(); SFX.sparkle();
+      document.querySelectorAll(".huepick button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    });
     $("#plan").onchange = ev => { S.settings.plan = +ev.target.value; S.settings._t = Date.now(); save(); settingsPage(); toast("Tagesziel neu berechnet: " + dailyGoal() + " Fragen"); };
     $("#buffer").onchange = ev => { S.settings.buffer = +ev.target.value; S.settings._t = Date.now(); save(); settingsPage(); toast("Tagesziel neu berechnet: " + dailyGoal() + " Fragen"); };
     $("#exdate").onchange = ev => { S.settings.examDate = ev.target.value || null; S.settings._t = Date.now(); save(); toast(ev.target.value ? "Prüfungstermin: " + fmtDate(ev.target.value) : "Prüfungstermin entfernt"); settingsPage(); };

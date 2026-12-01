@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 3.8 vom 01.12.2026
+- **Version:** 4.0 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,13 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.0 – 01.12.2026
+- Look „Hyper“ (Standard, `S.settings.look`, „klassisch“ schaltet zurück): `html.hyper`, Hintergrund `#fx` (Farbwolken + Synthwave-Boden), Glas-Karten, 3D-Knöpfe, Hologramm-Ausweis mit Neigen (`[data-tilt]`, `--rx/--ry/--gx/--gy` per Pointer), 3D-Eingang der Fragen (`.slidein`), `.hit`/`.miss`-Effekte, Antworten mit gestaffeltem Aufklappen
+- Farbwelten `S.settings.hue` → `html[data-hue]`: neon, blaulicht, sunset, ozean, toxic, gold; Farben als Variablen `--h1…--h4`, `--hbg`, `--hbg2`, `--hdeep`, `--hfg` (dunkle Schrift bei toxic und gold)
+- Töne: `SFX.whoosh()` (gefiltertes Rauschen) beim Fragenwechsel, `SFX.sparkle()` bei richtig
+- `prefers-reduced-motion` schaltet alle Hyper-Animationen ab
+
 
 ### 3.8 – 01.12.2026
 - Abkürzungen ausschreiben: Wörterbuch `ABBR` und `abx(text, seen)` in `app.js`, nur zur Anzeige (Daten bleiben unverändert). Pro Frage einmal (`sn` in `renderQ`, `examRender`, `showReview`), nicht wenn die Langform schon in der Nähe steht. Liste aus den Fragen des Nutzers ermittelt (StGB 331×, BGB 277×, Abs. 139×, DGUV 122× …)

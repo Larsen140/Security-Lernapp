@@ -2,6 +2,16 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.0", d: "2026-12-01", items: [
+      "Neues Design „Hyper“: bunte Farbwolken, ein leuchtendes Gitter im Hintergrund und Glas-Karten",
+      "Der Lernausweis ist jetzt ein Hologramm: Er schwebt in 3D, kippt mit dem Finger mit, das Schild dreht sich",
+      "Fragen fliegen in 3D herein, Antworten klappen nacheinander auf. Richtig: die Karte hüpft und leuchtet grün, falsch: sie wackelt und leuchtet pink",
+      "3D-Knöpfe, die sich beim Drücken eindrücken, und neue Töne: „Wusch“ bei der nächsten Frage, Glitzern bei richtig",
+      "6 Farbwelten unter Mehr → Anzeige → Farben: Neon, Blaulicht, Sunset, Ozean, Toxic und Gold",
+      "Lieber ruhig? Unter Mehr → Anzeige → Design auf „Klassisch“ zurückschalten. Mit „Bewegung reduzieren“ am Handy bleiben die Animationen aus"
+    ]
+  },
+  {
     v: "3.8", d: "2026-12-01", items: [
       "Abkürzungen werden jetzt in Klammern erklärt, z. B. „StGB (Strafgesetzbuch)“, „SMA (Sicherheitsmitarbeiter)“ oder „i. V. m. (in Verbindung mit)“",
       "Pro Frage nur beim ersten Vorkommen, damit es übersichtlich bleibt. Steht die Erklärung schon da, wird sie nicht doppelt angezeigt",
