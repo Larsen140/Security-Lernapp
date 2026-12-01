@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 4.3 vom 01.12.2026
+- **Version:** 4.4 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,13 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.4 – 01.12.2026
+- Alle Seiten auf dem iPhone 15 durchgesehen: Knöpfe, Kopfzeile, untere Leiste und Karten sitzen sauber, nichts ist breiter als der Bildschirm
+- Die letzten Emojis sind weg – auch beim Lernen, in der Fokus-Runde, bei Fragen, KI-Hilfe und Einstellungen gibt es jetzt einheitliche Linien-Symbole
+- Fragen-Kopf ruhiger: der Hinweis „eigene“ erscheint nur noch, wenn du auch eingebaute Fragen nutzt
+- „Üben“ in einem Sachgebiet ist jetzt auch ein Häppchen mit 10 Fragen
+- Kürzere Auswahl beim Lernplan, damit nichts abgeschnitten wird; klarere Legende in der Prüfungsübersicht
 
 ### 4.3 – 01.12.2026
 - Übersichtlichere Startseite auf dem Handy: oben dein Lernstand, darunter das heutige Ziel und ein großer Knopf „Nächstes Häppchen“

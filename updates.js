@@ -2,6 +2,15 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.4", d: "2026-12-01", items: [
+      "Alle Seiten auf dem iPhone 15 durchgesehen: Knöpfe, Kopfzeile, untere Leiste und Karten sitzen sauber, nichts ist breiter als der Bildschirm",
+      "Die letzten Emojis sind weg – auch beim Lernen, in der Fokus-Runde, bei Fragen, KI-Hilfe und Einstellungen gibt es jetzt einheitliche Linien-Symbole",
+      "Fragen-Kopf ruhiger: der Hinweis „eigene“ erscheint nur noch, wenn du auch eingebaute Fragen nutzt",
+      "„Üben“ in einem Sachgebiet ist jetzt auch ein Häppchen mit 10 Fragen",
+      "Kürzere Auswahl beim Lernplan, damit nichts abgeschnitten wird; klarere Legende in der Prüfungsübersicht"
+    ]
+  },
+  {
     v: "4.3", d: "2026-12-01", items: [
       "Übersichtlichere Startseite auf dem Handy: oben dein Lernstand, darunter das heutige Ziel und ein großer Knopf „Nächstes Häppchen“",
       "Sechs Schnellzugriffe in einem Raster: Fehler, Schnelltest, Markiert, KI-Hilfe, Fokus und Prüfung",

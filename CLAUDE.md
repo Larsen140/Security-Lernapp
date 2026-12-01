@@ -61,6 +61,7 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 
 ## Startseite (ab 4.3)
 - Nutzer fand die Handy-Übersicht schwierig. Startseite kompakt: Lernausweis (`.idcard.compact`), Heute-Karte, Knopf „Nächstes Häppchen“, Raster `.qgrid` mit 6 Schnellzugriffen (`.qk`), Tipp. Muss auf 375×667 ohne Scrollen bis zum Raster passen. Klasse `.quick` ist schon für die KI-Chips vergeben.
+- Zielgerät des Nutzers: iPhone 15 (393×852, Statusleiste „black“, unten 34 px Sicherheitsabstand). Test mit Request-Interception, die `env(safe-area-inset-*)` ersetzt – Service Worker dafür abschalten, sonst kommt die alte CSS aus dem Cache. Keine Emojis in der Oberfläche (ab 4.4 komplett ersetzt; nur ✓/✗ und das ✅ im Importformat bleiben).
 
 ## Lernstand
 - Prozentzahl auf der Startseite = (sicher + 0,5 × „1× richtig“) / alle Fragen; unter 10 % mit einer Nachkommastelle. Absperrband: voller Teil = sicher, heller Teil = halbe Punkte.

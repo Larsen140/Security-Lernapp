@@ -101,7 +101,26 @@
     sync: '<path d="M4 11a8 8 0 0 1 14-5.3L20 8"/><path d="M20 3v5h-5"/><path d="M20 13a8 8 0 0 1-14 5.3L4 16"/><path d="M4 21v-5h5"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/>',
-    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+    cloud: '<path d="M7 18h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18z"/>',
+    headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
+    drop: '<path d="M12 3.5c3 3.8 6 7 6 10.5a6 6 0 0 1-12 0c0-3.5 3-6.7 6-10.5z"/>',
+    moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+    door: '<path d="M6 21V4h10v17"/><path d="M4 21h16M13 12.5h.01"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    pin: '<path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01"/>',
+    leaf: '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19l7-7"/>',
+    coffee: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    vest: '<path d="M8 3l4 3 4-3 3 3-1 15H6L5 6z"/><path d="M12 6v15M7 13h3M14 13h3"/>',
+    news: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 9h10M7 12h10M7 15h6"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'
   };
   const icon = (n, cls) => `<svg class="icn${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
   const TICON = { rdoeso: "scales", gewo: "building", ds: "lock", bgb: "para", stgb: "siren", umw: "shield", dguv: "helmet", umm: "people", sit: "antenna" };
@@ -192,7 +211,7 @@
     let hit = null; try { hit = localStorage.getItem("slapp-goalhit"); } catch (e) {}
     if (hit === k || today() < dailyGoal()) return;
     try { localStorage.setItem("slapp-goalhit", k); } catch (e) {}
-    setTimeout(() => { SFX.goal(); toast("🎉 Tagesziel geschafft! " + today() + " Fragen heute"); if (!calm()) confetti(90); }, 650);
+    setTimeout(() => { SFX.goal(); toast("Tagesziel geschafft! " + today() + " Fragen heute"); if (!calm()) confetti(90); }, 650);
   }
   function deviceId() {
     let id = null; try { id = localStorage.getItem("slapp-dev"); } catch (e) {}
@@ -348,7 +367,7 @@
     const lastExam = S.exams[S.exams.length - 1];
     const run = exam && !exam.done ? exam : null;
     const st = streak(), td = today(), goal = dailyGoal(), gpct = Math.min(100, td / goal * 100);
-    let html = `${run ? `<button class="resume" data-go="#/pruefung/laeuft"><b>📝 Prüfung läuft</b><span>Frage ${run.i + 1} von ${run.list.length} · noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Min. · Weiter ▶</span></button>` : ""}
+    let html = `${run ? `<button class="resume" data-go="#/pruefung/laeuft"><b>${icon("exam")} Prüfung läuft</b><span>Frage ${run.i + 1} von ${run.list.length} · noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Min. · weiter</span></button>` : ""}
       <div class="badge idcard compact">
       <div class="idbody">
         <div class="idphoto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="trk" cx="42" cy="42" r="38"/><circle class="val" id="pring" cx="42" cy="42" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8" data-off="${(238.8 * (1 - Math.min(100, pct) / 100)).toFixed(1)}"/></svg>
@@ -405,11 +424,11 @@
     const R = 30, C = +(2 * Math.PI * R).toFixed(1), off = +(C * (1 - gpct / 100)).toFixed(1), done = td >= goal;
     const d = S.settings.examDate, left = daysLeft(), isDay = d && left === null && d === dayKey();
     const open = S.settings.plan === 2 ? c.total - c.gruen : c.neu + c.rot;
-    const exam = isDay ? `<span class="tchip hot">🍀 Heute ist Prüfung – viel Erfolg!</span>`
+    const exam = isDay ? `<span class="tchip hot">${icon("star")} Heute ist Prüfung – viel Erfolg!</span>`
       : left ? `<span class="tchip ${left <= 3 ? "hot" : ""}">${icon("cal")} noch <b>${left}</b> ${left === 1 ? "Tag" : "Tage"}</span>` : "";
     return `<div class="card todaycard ${done ? "done" : ""}">
       <div class="gring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="${R}"/><circle class="val" id="gval" cx="36" cy="36" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg>
-        <div class="gin">${done ? "✅" : `<b>${td}</b><small>/${goal}</small>`}</div></div>
+        <div class="gin">${done ? icon("check") : `<b>${td}</b><small>/${goal}</small>`}</div></div>
       <div class="tinfo"><b>${done ? "Tagesziel geschafft!" : "Häppchen " + bite().now + " von " + bite().of}</b>
         <div class="tchips"><span class="tchip ${st ? "fire" : ""}">${icon("flame")} <b>${st}</b> ${st === 1 ? "Tag" : "Tage"} in Folge</span>${exam}</div>
         ${left && open ? `<span class="muted">${td} von ${goal} Fragen heute · Ziel bis ${fmtDate(doneBy()).replace(/\.\d{4}$/, ".")}</span>` : ""}</div></div>`;
@@ -419,18 +438,18 @@
     const d = S.settings.examDate; if (!d) return "";
     const days = Math.round((new Date(d + "T00:00:00") - new Date(dayKey() + "T00:00:00")) / 864e5);
     if (days < 0) return "";
-    if (days === 0) return `<div class="cdown today"><span class="cdn">🍀</span><span><b>Heute ist Prüfung!</b>Ruhig bleiben, jede Frage genau lesen. Viel Erfolg!</span></div>`;
+    if (days === 0) return `<div class="cdown today"><span class="cdn">${icon("star")}</span><span><b>Heute ist Prüfung!</b>Ruhig bleiben, jede Frage genau lesen. Viel Erfolg!</span></div>`;
     const c = counts(allQuestions()), open = c.total - c.gruen;
     const per = dailyGoal();
-    return `<div class="cdown"><span class="cdn"><b>${days}</b>${days === 1 ? "Tag" : "Tage"}</span><span><b>bis zur Prüfung am ${fmtDate(d)}</b>${open ? `Noch ${open} Fragen nicht sicher · Tagesziel heute: <b>${per} Fragen</b>` : "Alle Fragen sitzen – jetzt nur noch wiederholen 💪"}</span></div>`;
+    return `<div class="cdown"><span class="cdn"><b>${days}</b>${days === 1 ? "Tag" : "Tage"}</span><span><b>bis zur Prüfung am ${fmtDate(d)}</b>${open ? `Noch ${open} Fragen nicht sicher · Tagesziel heute: <b>${per} Fragen</b>` : "Alle Fragen sitzen – jetzt nur noch wiederholen"}</span></div>`;
   }
   // Kleine Zeile auf der Startseite, ob der Abgleich klappt
   function syncLine() {
     const c = syncConf(); if (!c.token) return "";
-    if (syncErr) return `<button class="syncline bad" data-go="#/einstellungen">⚠️ Abgleich: ${esc(syncErr)}</button>`;
+    if (syncErr) return `<button class="syncline bad" data-go="#/einstellungen">${icon("alert")} Abgleich: ${esc(syncErr)}</button>`;
     if (!c.last) return "";
     const min = Math.round((Date.now() - c.last) / 60000);
-    return `<button class="syncline" data-go="#/einstellungen">☁️ PC und Handy abgeglichen ${min < 1 ? "gerade eben" : "vor " + min + " Min."}</button>`;
+    return `<button class="syncline" data-go="#/einstellungen">${icon("cloud")} PC und Handy abgeglichen ${min < 1 ? "gerade eben" : "vor " + min + " Min."}</button>`;
   }
 
   // ---------- Lernen: alle Sachgebiete ----------
@@ -457,12 +476,12 @@
     $("#app").innerHTML = `<div class="badge thero"><div class="top"><div class="title">${t.icon} ${esc(t.short)}<b>${esc(t.name)}</b></div><div class="pct">${p}<small>%</small></div></div>
       <div class="stats"><div class="st-g"><b>${c.gruen}</b>sicher</div><div class="st-y"><b>${c.gelb}</b>1× richtig</div><div class="st-r"><b>${c.rot}</b>falsch</div><div><b>${c.neu}</b>neu</div></div>
       <div class="tbar">${bar(c)}</div><div class="last">${list.length} Fragen · ${t.examCount} davon kommen in der Prüfung</div></div>
-      ${row(`#/lernen/t-${tid}`, "▶", "Üben", "Fehler und neue Fragen zuerst · 20 Fragen", "primary")}
+      ${row(`#/lernen/t-${tid}`, "▶", "Üben", "Fehler und neue Fragen zuerst · " + BITE + " Fragen", "primary")}
       <div class="card modes">
-        ${row(`#/kapitel/${tid}`, "📖", "Lernkapitel lesen", "Das Wichtigste kurz erklärt")}
-        ${row(`#/lernen/f-${tid}`, "🔁", "Nur Fehler", c.rot ? c.rot + (c.rot === 1 ? " Frage" : " Fragen") + " zuletzt falsch" : "Gerade keine Fehler 🎉", c.rot ? "" : "dim")}
-        ${row(`#/lernen/q-${tid}`, "⚡", "Schnelltest", "10 Zufallsfragen")}
-        ${row(`#/lernen/a-${tid}`, "📋", "Alle Fragen der Reihe nach", list.length + " Fragen")}
+        ${row(`#/kapitel/${tid}`, icon("book"), "Lernkapitel lesen", "Das Wichtigste kurz erklärt")}
+        ${row(`#/lernen/f-${tid}`, icon("repeat"), "Nur Fehler", c.rot ? c.rot + (c.rot === 1 ? " Frage" : " Fragen") + " zuletzt falsch" : "Gerade keine Fehler", c.rot ? "" : "dim")}
+        ${row(`#/lernen/q-${tid}`, icon("bolt"), "Schnelltest", "10 Zufallsfragen")}
+        ${row(`#/lernen/a-${tid}`, icon("list"), "Alle Fragen der Reihe nach", list.length + " Fragen")}
       </div>`;
     foot("");
     requestAnimationFrame(() => document.querySelectorAll(".thero .bar span").forEach(x => x.classList.add("grow")));
@@ -496,14 +515,14 @@
       const [k, tid] = [mode[0], mode.slice(2)];
       const t = topicById(tid); if (!t || mode[1] !== "-") return go("#/themen");
       const all = questionsOf(tid); back = "#/thema/" + tid;
-      if (k === "t") { list = pickSmart(all, 20); title = t.short + " üben"; }
+      if (k === "t") { list = pickSmart(all, BITE); title = t.short + " üben"; }
       else if (k === "f") { list = shuffle(all.filter(q => status(q) === 1)); title = t.short + " Fehler"; }
       else if (k === "a") { list = all.slice(); title = t.short + " alle Fragen"; }
       else { list = shuffle(all).slice(0, 10); title = t.short + " Schnelltest"; }
     }
     if (!list.length) {
       setHeader(title, back);
-      $("#app").innerHTML = `<div class="card"><h2>Nichts zu tun 🎉</h2><p>Hier gibt es gerade keine Fragen. Wähle einen anderen Lernmodus.</p></div>`;
+      $("#app").innerHTML = `<div class="card"><h2>Nichts zu tun</h2><p>Hier gibt es gerade keine Fragen. Wähle einen anderen Lernmodus.</p></div>`;
       foot(`<button class="btn" data-go="${back}">Zurück</button>`); return;
     }
     session = { mode, list, i: 0, sel: [], checked: false, right: 0, title, back, order: null, combo: 0, best: 0, hist: [], focus: mode === "fokus" };
@@ -768,13 +787,13 @@
       <label>Tempo${TTS.useGemini() ? " (nur für die Gerätestimme)" : ""}</label><select id="ttsrate">${[[0.8, "Langsam"], [1, "Normal"], [1.15, "Etwas schneller"], [1.3, "Schnell"]].map(([v, n]) => `<option value="${v}" ${+c.rate === v ? "selected" : ""}>${n}</option>`).join("")}</select>
       <label>Stimme</label><select id="ttsvoice">
         <option value="">Automatisch (${aiConf().key ? "natürliche Stimme" : "beste Gerätestimme"})</option>
-        ${aiConf().key ? `<optgroup label="✨ Natürlich (über Google Gemini, wie ein Mensch)">${TTS.GVOICES.map(([v, n]) => `<option value="gemini:${v}" ${c.voice === "gemini:" + v ? "selected" : ""}>${n}</option>`).join("")}</optgroup>` : ""}
-        ${vs.length ? `<optgroup label="📱 Stimme des Geräts (sofort, ohne Internet)">${vs.map(v => `<option value="${esc(v.voiceURI)}" ${c.voice === v.voiceURI ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup>` : ""}
+        ${aiConf().key ? `<optgroup label="Natürlich (über Google Gemini, wie ein Mensch)">${TTS.GVOICES.map(([v, n]) => `<option value="gemini:${v}" ${c.voice === "gemini:" + v ? "selected" : ""}>${n}</option>`).join("")}</optgroup>` : ""}
+        ${vs.length ? `<optgroup label="Stimme des Geräts (sofort, ohne Internet)">${vs.map(v => `<option value="${esc(v.voiceURI)}" ${c.voice === v.voiceURI ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</optgroup>` : ""}
       </select>
-      <p class="muted">${aiConf().key ? "✨ Die natürlichen Stimmen klingen wie ein Mensch, brauchen aber Internet und 2–5 Sekunden zum Laden. Google erlaubt davon nur eine begrenzte Zahl pro Tag; ist das Limit erreicht, liest automatisch die Gerätestimme." : "✨ Mit einem KI-Schlüssel (siehe KI-Lernhelfer) gibt es hier natürliche Stimmen, die wie ein Mensch klingen."}</p>
-      ${vs.length ? "" : `<p class="muted">⚠️ Auf diesem Gerät ist keine deutsche Stimme installiert, dann klingt es englisch. <b>iPhone:</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch. <b>Windows:</b> Einstellungen → Zeit und Sprache → Sprache → Deutsch → Sprachausgabe.</p>`}
+      <p class="muted">${aiConf().key ? "Die natürlichen Stimmen klingen wie ein Mensch, brauchen aber Internet und 2–5 Sekunden zum Laden. Google erlaubt davon nur eine begrenzte Zahl pro Tag; ist das Limit erreicht, liest automatisch die Gerätestimme." : "Mit einem KI-Schlüssel (siehe KI-Lernhelfer) gibt es hier natürliche Stimmen, die wie ein Mensch klingen."}</p>
+      ${vs.length ? "" : `<p class="muted">${icon("alert")} Auf diesem Gerät ist keine deutsche Stimme installiert, dann klingt es englisch. <b>iPhone:</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch. <b>Windows:</b> Einstellungen → Zeit und Sprache → Sprache → Deutsch → Sprachausgabe.</p>`}
       <button class="btn sec" id="ttstest">▶ Probe hören</button><p class="muted" id="ttsres"></p>
-      ${TTS.apple ? `<p class="muted">📱 iPhone: Vorlesen ist stumm, solange der <b>Stummschalter</b> an der Seite an ist (oder der Lautlos-Modus über die Aktionstaste).</p>` : ""}</div>`;
+      ${TTS.apple ? `<p class="muted">${icon("phone")} iPhone: Vorlesen ist stumm, solange der <b>Stummschalter</b> an der Seite an ist (oder der Lautlos-Modus über die Aktionstaste).</p>` : ""}</div>`;
   }
   function bindTts() {
     if (!$("#ttscard")) return;
@@ -786,8 +805,8 @@
       const b = $("#ttstest"); b.textContent = "Spricht …";
       TTS.speak("Frage: Was ist bei Notwehr nach Paragraf 32 Strafgesetzbuch erlaubt? Antwort A: Die erforderliche Verteidigung gegen einen gegenwärtigen, rechtswidrigen Angriff.", "probe", (ok, err) => {
         const r = $("#ttsres"); if (!r) return; b.textContent = "▶ Probe hören";
-        r.innerHTML = (TTS.who() ? "🎙️ Gespielt: <b>" + esc(TTS.who()) + "</b><br>" : "") + (ok ? "✅ Die Sprachausgabe läuft. Hörst du trotzdem nichts, ist der Ton aus: " + (TTS.apple ? "<b>Stummschalter</b> an der Seite des iPhones umlegen (kein Orange sichtbar) und Lautstärke hoch." : "Lautstärke am Gerät hochdrehen.")
-          : "⚠️ Die Sprachausgabe startet nicht" + (err ? " (" + esc(err) + ")" : "") + ". " + (TTS.apple ? "Prüfe den <b>Stummschalter</b> und die Lautstärke. Falls es weiter nicht geht: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → eine Stimme laden." : "Wähle oben eine andere Stimme oder installiere eine deutsche Stimme."));
+        r.innerHTML = (TTS.who() ? icon("mic") + " Gespielt: <b>" + esc(TTS.who()) + "</b><br>" : "") + (ok ? icon("check") + " Die Sprachausgabe läuft. Hörst du trotzdem nichts, ist der Ton aus: " + (TTS.apple ? "<b>Stummschalter</b> an der Seite des iPhones umlegen (kein Orange sichtbar) und Lautstärke hoch." : "Lautstärke am Gerät hochdrehen.")
+          : icon("alert") + " Die Sprachausgabe startet nicht" + (err ? " (" + esc(err) + ")" : "") + ". " + (TTS.apple ? "Prüfe den <b>Stummschalter</b> und die Lautstärke. Falls es weiter nicht geht: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → eine Stimme laden." : "Wähle oben eine andere Stimme oder installiere eine deutsche Stimme."));
       });
     };
   }
@@ -803,9 +822,9 @@
       ? `<div class="seg">${s.list.map((_, k) => `<i class="${k < s.hist.length ? (s.hist[k] ? "ok" : "bad") : k === s.i ? "cur" : ""}"></i>`).join("")}</div>`
       : `<div class="progress"><div style="width:${s.hist.length / s.list.length * 100}%"></div></div>`;
     let html = `${seg}
-      <div class="qhead"><span><span class="qn">Frage <b>${s.i + 1}</b>/${s.list.length}</span><span class="pill">${t ? t.short : ""}</span>${q.own ? '<span class="pill">eigene</span>' : ""}${s.again && s.again[s.i] ? '<span class="pill again">🔁 nochmal</span>' : ""}</span>
+      <div class="qhead"><span><span class="qn">Frage <b>${s.i + 1}</b>/${s.list.length}</span><span class="pill">${t ? t.short : ""}</span>${q.own && !onlyOwn() ? '<span class="pill">eigene</span>' : ""}${s.again && s.again[s.i] ? '<span class="pill again">nochmal</span>' : ""}</span>
       <span>${speakBtn("l")} <button class="flagbtn" id="aiq">${icon("spark")} KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">${icon("star")} ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
-      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
+      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">${icon("flame")} ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
     s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
@@ -822,12 +841,12 @@
       const idk = s.idk === s.i, guessed = s.guessed && s.guessed[s.i], ok = !idk && !guessed && isRight(q, s.sel);
       const praise = ["Richtig!", "Stark!", "Genau!", "Sitzt!", "Sauber!"][s.i % 5];
       const head = idk ? "Gut, dass du nicht geraten hast" : guessed ? "Ehrlich – kommt nochmal dran" : ok ? praise : "Leider falsch";
-      const sub = idk || guessed ? "Lies dir die Erklärung durch, die Frage kommt gleich wieder" : ok && s.combo >= 3 ? s.combo + " in Folge 🔥" : !ok ? "Richtig ist " + (q.c.length === 1 ? "die grün markierte Antwort" : "grün markiert") : "";
+      const sub = idk || guessed ? "Lies dir die Erklärung durch, die Frage kommt gleich wieder" : ok && s.combo >= 3 ? s.combo + " in Folge" : !ok ? "Richtig ist " + (q.c.length === 1 ? "die grün markierte Antwort" : "grün markiert") : "";
       const why = q.e || q.ke;
       html += `<div class="expl ${ok ? "ok" : idk || guessed ? "idk" : "bad"}"><div class="vhead"><span class="vico">${ok ? "✓" : idk || guessed ? "?" : "✗"}</span><b>${head}</b>${sub ? `<span class="vsub">${sub}</span>` : ""}</div>
         ${why ? `<div class="why"><b>${icon("bulb")} Warum?</b><p>${abx(why, sn)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>${icon("bulb")} Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">💡 Warum ist das so? KI fragen</button>`}
-        ${q.p ? `<span class="para">📌 ${abx(q.p, sn)}</span>` : ""}
-        ${isRight(q, s.sel) && !idk && !guessed ? `<button class="guessbtn" id="guess">🎲 War nur geraten</button>` : ""}</div>`;
+        ${q.p ? `<span class="para">${icon("para")} ${abx(q.p, sn)}</span>` : ""}
+        ${isRight(q, s.sel) && !idk && !guessed ? `<button class="guessbtn" id="guess">${icon("dice")} War nur geraten</button>` : ""}</div>`;
     }
     html += `</div>`;
     $("#app").innerHTML = html;
@@ -940,13 +959,13 @@
     const s = session, n = s.list.length, pct = Math.round(s.right / n * 100), R = 52, C = 2 * Math.PI * R;
     const goal = dailyGoal();
     if (s.mode === "mix") return biteDone(s, n, pct);
-    const head = pct === 100 ? "Fehlerfrei! 🏆" : pct >= 80 ? "Stark, weiter so!" : pct >= 50 ? "Gut gemacht!" : "Dranbleiben!";
+    const head = pct === 100 ? "Fehlerfrei!" : pct >= 80 ? "Stark, weiter so!" : pct >= 50 ? "Gut gemacht!" : "Dranbleiben!";
     const sub = pct >= 80 ? "Du bist auf einem sehr guten Weg zur Prüfung." : pct >= 50 ? "Die falschen Fragen kommen bald wieder dran." : "Lies das Lernkapitel noch einmal und übe die Fehler.";
     $("#app").innerHTML = `<div class="card donecard">
       <div class="ring ${pct >= 50 ? "pass" : "fail"}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="${R}"/><circle class="val" id="rval" cx="60" cy="60" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - s.right / n)}"/></svg>
         <div class="rin"><b id="rnum" data-to="${s.right}">0</b><small>von ${n} richtig</small></div></div>
       <h2>${head}</h2><p class="muted" style="margin-top:-6px">${sub}</p>
-      <div class="chips"><div><b class="pass">${s.right}</b>richtig</div><div><b class="fail">${n - s.right}</b>falsch</div><div><b>🔥 ${s.best}</b>beste Serie</div><div><b>${today()}</b>heute${today() >= goal ? " ✅" : " / " + goal}</div></div></div>`;
+      <div class="chips"><div><b class="pass">${s.right}</b>richtig</div><div><b class="fail">${n - s.right}</b>falsch</div><div><b>${s.best}</b>beste Serie</div><div><b>${today()}</b>heute${today() >= goal ? " · Ziel" : " / " + goal}</div></div></div>`;
     foot(`<button class="btn sec" data-go="${s.back}">Zurück</button><button class="btn" id="again">Neue Runde</button>`);
     enter(); countUp($("#rnum"), 900); SFX.done();
     requestAnimationFrame(() => requestAnimationFrame(() => { const v = $("#rval"); if (v) v.style.strokeDashoffset = v.dataset.off; }));
@@ -957,15 +976,15 @@
   // Häppchen geschafft: Fortschritt als Punkte, dann kurze Pause oder gleich das nächste
   function biteDone(s, n, pct) {
     const b = bite();
-    setHeader(b.over ? "Tagesziel geschafft ✅" : "Häppchen geschafft!", "#/");
+    setHeader(b.over ? "Tagesziel geschafft" : "Häppchen geschafft!", "#/");
     const dots = Array.from({ length: Math.min(b.of, 30) }, (_, i) => `<i class="${i < b.done ? "on" : ""}"></i>`).join("");
     $("#app").innerHTML = `<div class="card donecard bitecard">
-      <div class="fbig">${pct >= 80 ? "💪" : pct >= 50 ? "👍" : "🧠"}</div>
+      <div class="fbig">${icon(pct >= 80 ? "trophy" : pct >= 50 ? "check" : "bulb")}</div>
       <h2>${s.right} von ${n} richtig</h2>
       <p class="muted" style="margin-top:-6px">${pct >= 80 ? "Sehr gut, das sitzt." : pct >= 50 ? "Ordentlich. Die falschen kommen bald wieder." : "Die falschen kommen bald wieder – lies die Erklärungen in Ruhe."}</p>
       <div class="bites" aria-label="${b.done} von ${b.of} Häppchen heute">${dots}</div>
       <p class="bitetxt">${b.over ? "Alle Häppchen für heute geschafft! Alles danach ist Bonus." : `<b>${b.done} von ${b.of}</b> Häppchen heute · noch ${b.of - b.done}`}</p></div>`;
-    foot(`<button class="btn sec" id="bpause">☕ 1 Min. Pause</button><button class="btn" id="bnext">▶ ${b.over ? "Bonus-Häppchen" : "Nächstes Häppchen"}</button>`);
+    foot(`<button class="btn sec" id="bpause">${icon("coffee")} 1 Min. Pause</button><button class="btn" id="bnext">▶ ${b.over ? "Bonus-Häppchen" : "Nächstes Häppchen"}</button>`);
     enter(); SFX.done(); if (pct >= 80) setTimeout(() => confetti(50), 500);
     $("#bnext").onclick = () => router(true);
     $("#bpause").onclick = () => minuteBreak();
@@ -1026,14 +1045,14 @@
     setHeader("Fokus-Runde", "#/");
     const f = S.settings.focus || { min: 25, noise: false };
     const last = (S.settings.focusLog || []).slice(-1)[0];
-    $("#app").innerHTML = `<div class="badge thero focushero"><div class="top"><div class="title">🎯 Konzentriert lernen<b>Fokus-Runde</b></div></div>
+    $("#app").innerHTML = `<div class="badge thero focushero"><div class="top"><div class="title">Konzentriert lernen<b>Fokus-Runde</b></div></div>
       <div class="last">Eine feste Zeit nur Fragen, ohne Menü und ohne Ablenkung. Danach eine kurze Pause.</div></div>
       <div class="card"><h2>Wie lange?</h2><div class="fchoice" id="fmin">${[15, 25, 45].map(m => `<button class="${f.min === m ? "on" : ""}" data-m="${m}"><b>${m}</b>Min.</button>`).join("")}</div>
-      <label class="frow"><input type="checkbox" id="fnoise" ${f.noise ? "checked" : ""}> 🎧 Ruhiges Rauschen im Hintergrund<span class="muted">überdeckt Geräusche um dich herum, am besten mit Kopfhörern</span></label>
-      <div class="ftips"><b>So klappt's:</b><span>📵 Handy auf „Nicht stören“ stellen</span><span>💧 Wasser bereitstellen</span><span>💡 Helles Licht, nicht im Bett lernen</span><span>🚪 Andere Apps und Tabs schließen</span></div>
-      <p class="muted">📵 <b>Handy sperren:</b> Am iPhone hält dich <b>Geführter Zugriff</b> in der App: Einstellungen → Bedienungshilfen → Geführter Zugriff einschalten, dann in der App 3× die Seitentaste drücken. Zum Beenden wieder 3× drücken.${document.documentElement.requestFullscreen ? " Am PC geht die Runde in den Vollbildmodus." : ""}</p>
-      <p class="muted">😴 <b>Gegen Müdigkeit:</b> Tippst du eine Minute lang nichts, klingelt die App leise und gibt dir eine kurze Aufgabe zum Wachwerden.</p></div>
-      ${last ? `<p class="muted" style="text-align:center">Letzte Fokus-Runde: ${last.n} Fragen, ${last.n ? Math.round(last.r / last.n * 100) : 0} % richtig${last.a ? ", " + last.a + "× abgelenkt" : ", ohne Ablenkung 👏"}</p>` : ""}`;
+      <label class="frow"><input type="checkbox" id="fnoise" ${f.noise ? "checked" : ""}> ${icon("headphones")} Ruhiges Rauschen im Hintergrund<span class="muted">überdeckt Geräusche um dich herum, am besten mit Kopfhörern</span></label>
+      <div class="ftips"><b>So klappt's:</b><span>${icon("phone")} Handy auf „Nicht stören“ stellen</span><span>${icon("drop")} Wasser bereitstellen</span><span>${icon("bulb")} Helles Licht, nicht im Bett lernen</span><span>${icon("door")} Andere Apps und Tabs schließen</span></div>
+      <p class="muted">${icon("lock")} <b>Handy sperren:</b> Am iPhone hält dich <b>Geführter Zugriff</b> in der App: Einstellungen → Bedienungshilfen → Geführter Zugriff einschalten, dann in der App 3× die Seitentaste drücken. Zum Beenden wieder 3× drücken.${document.documentElement.requestFullscreen ? " Am PC geht die Runde in den Vollbildmodus." : ""}</p>
+      <p class="muted">${icon("moon")} <b>Gegen Müdigkeit:</b> Tippst du eine Minute lang nichts, klingelt die App leise und gibt dir eine kurze Aufgabe zum Wachwerden.</p></div>
+      ${last ? `<p class="muted" style="text-align:center">Letzte Fokus-Runde: ${last.n} Fragen, ${last.n ? Math.round(last.r / last.n * 100) : 0} % richtig${last.a ? ", " + last.a + "× abgelenkt" : ", ohne Ablenkung"}</p>` : ""}`;
     foot(`<button class="btn" id="fstart">▶ Fokus starten</button>`);
     document.querySelectorAll("#fmin button").forEach(b => b.onclick = () => { document.querySelectorAll("#fmin button").forEach(x => x.classList.toggle("on", x === b)); SFX.tap(); });
     $("#fstart").onclick = () => {
@@ -1051,7 +1070,7 @@
     keepAwake(true);
     clearInterval(fTimer); fTimer = setInterval(focusTick, 1000);
     if (location.hash === "#/lernen/fokus") router(true); else go("#/lernen/fokus");
-    toast("Los geht's – " + min + " Minuten nur für dich 🎯");
+    toast("Los geht's – " + min + " Minuten nur für dich");
   }
   function focusPill() {
     if (!focus) return;
@@ -1090,12 +1109,12 @@
   }
   function focusResult(f, early) {
     clearTimer();
-    setHeader(early ? "Fokus beendet" : "Geschafft! Pause 🌿", "#/");
+    setHeader(early ? "Fokus beendet" : "Geschafft! Pause", "#/");
     const pct = f.n ? Math.round(f.right / f.n * 100) : 0;
-    $("#app").innerHTML = `<div class="card donecard"><div class="fbig">${early ? "🎯" : "🌿"}</div>
+    $("#app").innerHTML = `<div class="card donecard"><div class="fbig">${icon(early ? "target" : "leaf")}</div>
       <h2>${early ? "Fokus-Runde beendet" : f.min + " Minuten konzentriert gelernt!"}</h2>
       <p class="muted" style="margin-top:-6px">${early ? "Auch kurze Runden zählen." : (f.nod ? "Jetzt 5 Minuten Pause, und zwar in Bewegung: raus an die frische Luft oder ein paar Treppen laufen. Das macht wacher als Sitzen." : "Jetzt 5 Minuten Pause: aufstehen, bewegen, Wasser trinken, nicht aufs Handy schauen.")}</p>
-      <div class="chips"><div><b>${f.n}</b>Fragen</div><div><b class="${pct >= 50 ? "pass" : "fail"}">${pct} %</b>richtig</div><div><b>${f.away ? f.away + "×" : "0 👏"}</b>abgelenkt</div><div><b>${f.nod ? f.nod + "×" : "0 💪"}</b>eingenickt</div></div>
+      <div class="chips"><div><b>${f.n}</b>Fragen</div><div><b class="${pct >= 50 ? "pass" : "fail"}">${pct} %</b>richtig</div><div><b>${f.away ? f.away + "×" : "0"}</b>abgelenkt</div><div><b>${f.nod ? f.nod + "×" : "0"}</b>eingenickt</div></div>
       ${!early ? `<div class="breakbox" id="bbox"><b id="btime">5:00</b><span>Pause</span></div>` : ""}</div>`;
     foot(early ? `<button class="btn sec" data-go="#/">Startseite</button><button class="btn" data-go="#/fokus">Neue Runde</button>`
       : `<button class="btn sec" data-go="#/">Fertig für heute</button><button class="btn" id="fagain">Noch eine Runde ▶</button>`);
@@ -1119,8 +1138,8 @@
     const task = WAKE_TASKS[(focus.nod - 1 + Math.floor(Math.random() * WAKE_TASKS.length)) % WAKE_TASKS.length];
     SFX.alarm(); if (navigator.vibrate) navigator.vibrate([200, 120, 200, 120, 400]);
     const ov = document.createElement("div"); ov.id = "wakeov"; ov.className = "wakeov";
-    ov.innerHTML = `<div class="wakebox"><div class="wz">😴</div><b>Noch wach?</b><p>Du hast seit einer Minute nichts getippt.</p>
-      <div class="wtask">⚡ ${esc(task)}</div><button class="btn" id="wakeok">Bin wieder wach ✋</button>
+    ov.innerHTML = `<div class="wakebox"><div class="wz">${icon("moon")}</div><b>Noch wach?</b><p>Du hast seit einer Minute nichts getippt.</p>
+      <div class="wtask">${esc(task)}</div><button class="btn" id="wakeok">Bin wieder wach</button>
       ${focus.nod >= 3 ? `<p class="muted">Schon ${focus.nod}× weggenickt. Wenn du richtig müde bist, merkt sich dein Kopf wenig. Dann lieber 20 Minuten hinlegen und danach weiterlernen.</p><button class="btn ghost" id="wakeend">Fokus-Runde beenden</button>` : ""}</div>`;
     document.body.appendChild(ov);
     // Nach weiteren 30 Sekunden ohne Reaktion noch einmal klingeln
@@ -1133,7 +1152,7 @@
   document.addEventListener("visibilitychange", () => {
     if (!focus && session && /^#\/lernen\//.test(location.hash)) {
       if (document.hidden) leftAt = Date.now();
-      else if (leftAt && Date.now() - leftAt > 30000) toast("Willkommen zurück 💪 Frage " + (session.i + 1) + " von " + session.list.length);
+      else if (leftAt && Date.now() - leftAt > 30000) toast("Willkommen zurück – Frage " + (session.i + 1) + " von " + session.list.length);
       if (!document.hidden) leftAt = 0;
     }
     if (!focus) return;
@@ -1142,7 +1161,7 @@
     if (focus.left && Date.now() - focus.left > 5000) {
       focus.away++;
       const rest = focus.end - Date.now();
-      toast(rest > 0 ? "Willkommen zurück 💪 Noch " + fmtMin(rest) + " Min." : "Willkommen zurück!");
+      toast(rest > 0 ? "Willkommen zurück – noch " + fmtMin(rest) + " Min." : "Willkommen zurück!");
     }
     focus.left = 0; focusTick();
   });
@@ -1211,8 +1230,8 @@
       const sel = e.ans[e.i].includes(ai);
       html += `<button class="ans ${sel ? "sel" : ""}" data-a="${ai}" aria-label="Antwort ${String.fromCharCode(65 + k)}"><span class="box">${sel ? "✓" : String.fromCharCode(65 + k)}</span><span>${abx(q.a[ai], sn)}</span></button>`;
     });
-    html += `<button class="flagbtn ${e.flag[e.i] ? "on" : ""}" id="eflag" style="margin-top:6px">⚑ ${e.flag[e.i] ? "zur Kontrolle markiert" : "später prüfen"}</button></div>
-      <div class="card"><div class="muted" style="margin-bottom:8px">Übersicht (blau = beantwortet, gelber Rand = markiert)</div><div class="navgrid">
+    html += `<button class="flagbtn ${e.flag[e.i] ? "on" : ""}" id="eflag" style="margin-top:6px">${icon("flag")} ${e.flag[e.i] ? "zur Kontrolle markiert" : "später prüfen"}</button></div>
+      <div class="card"><div class="muted" style="margin-bottom:8px">Übersicht: gefüllt = beantwortet, gelber Rand = später prüfen</div><div class="navgrid">
       ${e.list.map((_, i) => `<button data-n="${i}" class="${i === e.i ? "cur" : ""} ${e.ans[i].length ? "done" : ""} ${e.flag[i] ? "flag" : ""}">${i + 1}</button>`).join("")}</div>
       <button class="btn danger" id="submit" style="margin-top:14px">Prüfung abgeben</button></div>`;
     $("#app").innerHTML = html;
@@ -1239,7 +1258,7 @@
   function tick() {
     if (!exam) return clearTimer();
     const left = Math.max(0, exam.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
-    const el = $("#timer"); if (el) { el.textContent = "⏱ " + m + ":" + String(s).padStart(2, "0"); el.style.color = left < 600000 ? "var(--red)" : ""; }
+    const el = $("#timer"); if (el) { el.innerHTML = icon("clock") + " " + m + ":" + String(s).padStart(2, "0"); el.style.color = left < 600000 ? "var(--red)" : ""; }
     if (left <= 0) { clearTimer(); if (!exam.done) { toast("Die Zeit ist abgelaufen. Die Prüfung wird ausgewertet."); finishExam(); } }
   }
   function finishExam() {
@@ -1280,7 +1299,7 @@
       const cls = good && s ? "ok sel" : good ? "ok miss" : s ? "bad" : "";
       h += `<button class="ans ${cls}" disabled><span class="box">${good ? "✓" : s ? "✗" : String.fromCharCode(65 + k)}</span><span>${abx(q.a[ai], sn)}</span></button>`;
     });
-    h += `<div class="expl ${e.res[i] ? "ok" : "bad"}"><b>${e.pts[i]} von ${q.c.length} ${q.c.length === 1 ? "Punkt" : "Punkten"}.</b> ${abx(q.e || "", sn)}${q.p ? `<br><span class="para">📌 ${abx(q.p, sn)}</span>` : ""}</div></div>`;
+    h += `<div class="expl ${e.res[i] ? "ok" : "bad"}"><b>${e.pts[i]} von ${q.c.length} ${q.c.length === 1 ? "Punkt" : "Punkten"}.</b> ${abx(q.e || "", sn)}${q.p ? `<br><span class="para">${icon("para")} ${abx(q.p, sn)}</span>` : ""}</div></div>`;
     $("#review").innerHTML = h; $("#review").scrollIntoView({ behavior: "smooth" });
     $("#aiq").onclick = () => openAI(q, sel, e.order[i]);
   }
@@ -1352,9 +1371,9 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     if (!conf.key) {
       const prompt = (ai.ctx ? ai.ctx + "\n\n" : "") + "Bitte hilf mir als Lernhelfer für die Sachkundeprüfung § 34a GewO" + (ai.hasQ && !ai.answered ? " – gib mir zuerst nur einen Tipp, nicht die Lösung." : ".");
       b.innerHTML = ctx + `<div class="welcome"><b>Noch kein KI-Schlüssel</b>Du kannst die Frage trotzdem einer KI stellen.</div>
-        <a class="btn" id="aigem" target="_blank" rel="noopener" href="https://gemini.google.com/app">💬 In Gemini öffnen</a>
+        <a class="btn" id="aigem" target="_blank" rel="noopener" href="https://gemini.google.com/app">${icon("chat")} In Gemini öffnen</a>
         <p class="muted" style="margin-top:-2px">Die Frage wird dabei kopiert. In Gemini ins Eingabefeld tippen und „Einfügen“ wählen. Ein kostenloses Google-Konto genügt.</p>
-        <button class="btn sec" id="aicopy">📋 Nur Frage kopieren</button>
+        <button class="btn sec" id="aicopy">${icon("copy")} Nur Frage kopieren</button>
         <p class="muted">Mit einem eigenen Gemini-Schlüssel (beginnt mit „AQ.“) chattest du direkt hier. Einrichten unter <a href="#/einstellungen" id="aiset">Einstellungen</a>.</p>`;
       box.querySelector(".aifoot").style.display = "none"; $("#aiquick").innerHTML = ""; setStatus("nicht eingerichtet");
       const full = AI_SYSTEM + "\n\n" + prompt;
@@ -1377,7 +1396,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const send = $("#aisend"); send.classList.toggle("stop", !!ai.busy); send.innerHTML = ai.busy ? "■" : "↑"; send.setAttribute("aria-label", ai.busy ? "Stoppen" : "Senden");
     send.disabled = !ai.busy && !$("#aiin").value.trim();
     const cf = aiConf(), mdl = (modelOrder(cf)[0] || "").replace(/^models\//, "").replace(/^gemini-/, "");
-    setStatus(ai.busy ? (ai.streaming ? "schreibt …" : "denkt nach …") : (cf.speed === "gruendlich" ? "🧠 " : "⚡ ") + mdl + (ai.took ? " · " + ai.took.toFixed(1).replace(".", ",") + " s" : ""), !ai.busy);
+    setStatus(ai.busy ? (ai.streaming ? "schreibt …" : "denkt nach …") : (cf.speed === "gruendlich" ? "Gründlich · " : "Schnell · ") + mdl + (ai.took ? " · " + ai.took.toFixed(1).replace(".", ",") + " s" : ""), !ai.busy);
   }
   function retryAI() {
     if (!ai || ai.busy) return;
@@ -1416,7 +1435,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     } catch (err) {
       if (ctl.signal.aborted) { if (out.content) { out.content += "\n\n*(gestoppt)*"; if (!chat.msgs.includes(out)) chat.msgs.push(out); } }
       else if (out.content) { out.content += "\n\n*(Verbindung abgebrochen)*"; if (!chat.msgs.includes(out)) chat.msgs.push(out); }
-      else chat.msgs.push({ role: "assistant", err: true, content: "⚠️ **Die KI antwortet gerade nicht.**\n" + err.message + (navigator.onLine ? "" : " Du bist offline.") + "\n\nTipp nochmal auf „Nochmal versuchen“. Hilft das nicht: Einstellungen → „KI testen“." });
+      else chat.msgs.push({ role: "assistant", err: true, content: "**Die KI antwortet gerade nicht.**\n" + err.message + (navigator.onLine ? "" : " Du bist offline.") + "\n\nTipp nochmal auf „Nochmal versuchen“. Hilft das nicht: Einstellungen → „KI testen“." });
     }
     clearInterval(tick);
     chat.busy = false; chat.streaming = false; chat.ctl = null;
@@ -1542,12 +1561,12 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       for (const way of ways) {
         try {
           const txt = await genOnce(conf, model, way, msgs);
-          if (log) log(`✅ ${model.replace(/^models\//, "")} · Weg „${way}“: funktioniert`);
+          if (log) log(`OK · ${model.replace(/^models\//, "")} · Weg „${way}“: funktioniert`);
           rememberModel(conf, model, way);
           return txt;
         } catch (err) {
           last = err;
-          if (log) log(`❌ ${model.replace(/^models\//, "")} · Weg „${way}“: ${err.message}`);
+          if (log) log(`Fehler · ${model.replace(/^models\//, "")} · Weg „${way}“: ${err.message}`);
           if (!err.net) break; // Google hat geantwortet -> anderer Weg hilft nicht, nächstes Modell
         }
       }
@@ -1589,8 +1608,8 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
         const r = await fetch(url, Object.assign({ signal: ctl.signal }, opt)).finally(() => clearTimeout(to));
         const txt = await r.text().catch(() => "");
         let m = ""; try { const d = JSON.parse(txt); m = (d.error && (d.error.status + ": " + d.error.message)) || (d.candidates ? "Antwort erhalten" : d.models ? d.models.length + " Modelle" : d.totalTokens != null ? "Tokens: " + d.totalTokens : ""); } catch (e) { m = txt.slice(0, 80); }
-        log(`${r.ok ? "✅" : "⚠️"} ${name}: HTTP ${r.status} ${m} (${Date.now() - t0} ms)`);
-      } catch (err) { log(`❌ ${name}: ${err.name === "AbortError" ? "keine Antwort in 20 s" : err.name + " – " + err.message} (${Date.now() - t0} ms)`); }
+        log(`${r.ok ? "OK" : "Achtung"} · ${name}: HTTP ${r.status} ${m} (${Date.now() - t0} ms)`);
+      } catch (err) { log(`Fehler · ${name}: ${err.name === "AbortError" ? "keine Antwort in 20 s" : err.name + " – " + err.message} (${Date.now() - t0} ms)`); }
     };
     const k = "key=" + encodeURIComponent(key), m = model || "models/gemini-2.5-flash";
     const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Antworte nur mit: OK" }] }] });
@@ -1616,7 +1635,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
   }
   function initAIPanel() {
     const box = document.createElement("div"); box.id = "ai"; box.className = "aipanel";
-    box.innerHTML = `<div class="aiwin" role="dialog" aria-label="KI-Lernhelfer"><div class="aihead"><div class="aiava">🦺</div><div class="who"><b>KI-Lernhelfer</b><span id="aistat"></span></div>
+    box.innerHTML = `<div class="aiwin" role="dialog" aria-label="KI-Lernhelfer"><div class="aihead"><div class="aiava">${icon("spark")}</div><div class="who"><b>KI-Lernhelfer</b><span id="aistat"></span></div>
       <button id="ainew" aria-label="Neuer Chat">Neu</button><button id="aiclose" aria-label="Schließen">✕</button></div>
       <div class="aibody"></div>
       <div class="quick" id="aiquick"></div>
@@ -1763,12 +1782,12 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     setHeader("Eigene Fragen", null);
     let h = `<div class="card"><h2>${icon("upload")} Fragen importieren</h2>
       <p class="muted">Füge eine Liste ein: „1. Frage“, darunter „A) Antwort“, richtige Antworten mit ✅ markiert. Die Fragen bleiben nur auf diesem Gerät, kommen ins Backup und werden nicht veröffentlicht.</p>
-      <label class="btn sec" style="cursor:pointer">📄 PDF- oder Textdatei wählen<input type="file" id="impfile" accept=".pdf,.txt,application/pdf,text/plain" style="display:none"></label>
+      <label class="btn sec" style="cursor:pointer">${icon("upload")} PDF- oder Textdatei wählen<input type="file" id="impfile" accept=".pdf,.txt,application/pdf,text/plain" style="display:none"></label>
       <p class="muted" id="impfilestat" style="margin-top:-4px"></p>
       <textarea id="imptxt" placeholder="… oder Text hier einfügen:&#10;1. Frage&#10;A) Antwort&#10;B) ✅ richtige Antwort" style="min-height:120px"></textarea>
       <label>Sachgebiet</label><select id="imptopic"><option value="auto">Automatisch zuordnen</option>${TOPICS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
       <button class="btn sec" id="impcheck">Prüfen</button><div id="impprev"></div></div>
-      <details class="card fold"${S.custom.length ? "" : " open"}><summary><h2>✏️ Neue Frage anlegen</h2></summary>
+      <details class="card fold"${S.custom.length ? "" : " open"}><summary><h2>${icon("edit")} Neue Frage anlegen</h2></summary>
       <label>Sachgebiet</label><select id="ct">${TOPICS.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
       <label>Frage</label><textarea id="cq" placeholder="Frage eingeben"></textarea>
       <label>Antworten (richtige ankreuzen)</label>
@@ -1781,7 +1800,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
         <input type="search" id="osearch" placeholder="Fragen durchsuchen …" value="${esc(ownView.q)}">
         <select id="otopic"><option value="">Alle Sachgebiete</option>${TOPICS.map(t => `<option value="${t.id}" ${ownView.t === t.id ? "selected" : ""}>${esc(t.name)} (${S.custom.filter(c => c.topic === t.id).length})</option>`).join("")}</select>
         <div id="olist"></div>
-        ${S.custom.some(c => c.imp) ? `<button class="btn ghost" id="impdel" style="margin-top:14px">🗑 Alle importierten Fragen löschen</button>` : ""}</div>`;
+        ${S.custom.some(c => c.imp) ? `<button class="btn ghost" id="impdel" style="margin-top:14px">${icon("trash")} Alle importierten Fragen löschen</button>` : ""}</div>`;
     }
     $("#app").innerHTML = h; foot("");
     const renderOwn = () => {
@@ -1790,7 +1809,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       const hits = S.custom.slice().reverse().filter(c => (!ownView.t || c.topic === ownView.t) && (!q || (c.q + " " + c.a.join(" ")).toLowerCase().includes(q)));
       const show = hits.slice(0, ownView.n);
       box.innerHTML = `<p class="muted">${hits.length} ${hits.length === 1 ? "Frage" : "Fragen"}${hits.length > show.length ? `, ${show.length} angezeigt` : ""}</p>` + show.map(c => `<div class="ownq"><span class="pill">${esc(topicById(c.topic).short)}</span>${c.imp ? '<span class="pill">importiert</span>' : ""}<b>${esc(c.q)}</b>
-          <div class="muted">✓ ${c.c.map(i => esc(c.a[i])).join(" · ")}</div><button class="flagbtn" data-del="${c.id}">🗑 Löschen</button></div>`).join("")
+          <div class="muted">✓ ${c.c.map(i => esc(c.a[i])).join(" · ")}</div><button class="flagbtn" data-del="${c.id}">${icon("trash")} Löschen</button></div>`).join("")
         + (hits.length > show.length ? `<button class="btn sec" id="omore">Weitere ${Math.min(30, hits.length - show.length)} anzeigen</button>` : "");
       const more = $("#omore"); if (more) more.onclick = () => { ownView.n += 30; renderOwn(); };
       box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
@@ -1838,7 +1857,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       const go = $("#impgo"); if (go) go.onclick = () => {
         const t0 = Date.now();
         fresh.forEach((x, i) => S.custom.push({ id: "own-" + t0 + "-" + i, topic: x.topic, q: x.q, a: x.a, c: x.c, e: x.e || (x.label === "Lösungsvorschlag" ? "Achtung: nur ein Lösungsvorschlag, noch nicht bestätigt." : ""), p: lawRef(x.q), own: true, imp: true }));
-        save(); toast(fresh.length + " Fragen übernommen ✅"); customPage();
+        save(); toast(fresh.length + " Fragen übernommen"); customPage();
       };
     };
     $("#csave").onclick = () => {
@@ -1847,7 +1866,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       if (!q || a.length < 2) return toast("Bitte Frage und mindestens 2 Antworten eingeben");
       if (!c.length) return toast("Bitte mindestens eine richtige Antwort ankreuzen");
       S.custom.push({ id: "own-" + Date.now(), topic: $("#ct").value, q, a, c, e: $("#ce").value.trim(), p: $("#cp").value.trim(), own: true });
-      save(); toast("Frage gespeichert ✅"); customPage();
+      save(); toast("Frage gespeichert"); customPage();
     };
     const idel = $("#impdel"); if (idel) idel.onclick = () => {
       const ids = S.custom.filter(c => c.imp).map(c => c.id);
@@ -1862,8 +1881,8 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     setHeader("Einstellungen", null);
     const conf = aiConf();
     $("#app").innerHTML = `<div class="card"><h2>${icon("target")} Lernen</h2>
-      <label>📅 Mein Prüfungstermin</label><input type="date" id="exdate" value="${esc(S.settings.examDate || "")}" min="${dayKey()}">
-      <label>Plan bis zum Puffer</label><select id="plan"><option value="1" ${S.settings.plan !== 2 ? "selected" : ""}>Jede Frage 1× richtig (danach wiederholen)</option><option value="2" ${S.settings.plan === 2 ? "selected" : ""}>Jede Frage 2× richtig (gründlich, viel mehr)</option></select>
+      <label>${icon("cal")} Mein Prüfungstermin</label><input type="date" id="exdate" value="${esc(S.settings.examDate || "")}" min="${dayKey()}">
+      <label>Plan bis zum Puffer</label><select id="plan"><option value="1" ${S.settings.plan !== 2 ? "selected" : ""}>Jede Frage 1× richtig</option><option value="2" ${S.settings.plan === 2 ? "selected" : ""}>Jede Frage 2× richtig (gründlich)</option></select>
       <label>Fertig sein</label><select id="buffer">${[0, 1, 2, 3, 4, 5, 7].map(n => `<option value="${n}" ${buffer() === n ? "selected" : ""}>${n ? n + (n === 1 ? " Tag" : " Tage") + " vor der Prüfung" : "bis zum Tag vor der Prüfung"}</option>`).join("")}</select>
       <p class="muted">Dein Tagesziel rechnet die App daraus aus: die Fragen aus deinem Plan, verteilt auf die Tage bis ${daysLeft() ? fmtDate(doneBy()) : "dahin"}. Die Tage danach bleiben frei zum Wiederholen. ${daysLeft() ? `Heute sind das <b>${dailyGoal()} Fragen</b>.` : ""}</p>
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="sound" style="width:22px;height:22px;margin:0" ${S.settings.sound !== false ? "checked" : ""}> Töne bei richtigen und falschen Antworten</label>
@@ -1880,8 +1899,8 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <div class="card"><h2>${icon("spark")} KI-Lernhelfer</h2>
       <p class="muted"><b>Ohne Einrichtung:</b> Der Knopf „KI-Hilfe“ kopiert die Frage und öffnet Google Gemini (gemini.google.com, kostenloses Google-Konto genügt).<br>
       <b>Mit eigenem Schlüssel:</b> Chat direkt in der App. Es funktioniert nur ein <b>Google-Gemini-Schlüssel, der mit „AQ.“ beginnt</b> (kostenlos erhältlich auf <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>). Der Schlüssel bleibt nur auf diesem Gerät und ist nicht im Backup.</p>
-      ${conf.key ? `<p>✅ Eingerichtet · Google Gemini · Modell: <b>${esc((conf.model || "").replace(/^models\//, ""))}</b></p><label>Antworten</label><select id="aispeed"><option value="schnell" ${conf.speed !== "gruendlich" ? "selected" : ""}>⚡ Schnell (Flash-Lite, kurz)</option><option value="gruendlich" ${conf.speed === "gruendlich" ? "selected" : ""}>🧠 Gründlich (Flash, etwas langsamer)</option></select>
-      <button class="btn sec" id="aitest">🔍 KI testen</button><div id="ailog" class="muted" style="font-size:13px;word-break:break-word"></div><button class="btn ghost" id="aicopylog" style="display:none">📋 Testergebnis kopieren</button><button class="btn danger" id="aidel">Schlüssel entfernen</button>`
+      ${conf.key ? `<p>${icon("check")} Eingerichtet · Google Gemini · Modell: <b>${esc((conf.model || "").replace(/^models\//, ""))}</b></p><label>Antworten</label><select id="aispeed"><option value="schnell" ${conf.speed !== "gruendlich" ? "selected" : ""}>Schnell (Flash-Lite, kurz)</option><option value="gruendlich" ${conf.speed === "gruendlich" ? "selected" : ""}>Gründlich (Flash, etwas langsamer)</option></select>
+      <button class="btn sec" id="aitest">${icon("search")} KI testen</button><div id="ailog" class="muted" style="font-size:13px;word-break:break-word"></div><button class="btn ghost" id="aicopylog" style="display:none">${icon("copy")} Testergebnis kopieren</button><button class="btn danger" id="aidel">Schlüssel entfernen</button>`
         : `<input type="password" id="aikey" placeholder="Gemini-Schlüssel (AQ.…)" autocomplete="off"><button class="btn sec" id="aisave">Speichern & testen</button>`}</div>
       ${ttsCard()}
       ${syncCard()}
@@ -1890,12 +1909,12 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <label class="btn sec" style="display:block">Backup laden<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
       <div class="card"><h2>${icon("phone")} Als App installieren</h2><p class="muted"><b>iPhone (Safari):</b> Teilen-Symbol → „Zum Home-Bildschirm“.<br><b>Android (Chrome):</b> Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.<br><b>PC (Chrome oder Edge):</b> In der Adresszeile rechts auf das Symbol „App installieren“ ⊕ klicken. Die App öffnet sich dann in einem eigenen Fenster.<br>Danach funktioniert die App auch offline.</p></div>
       <div class="card"><h2>${icon("trash")} Zurücksetzen</h2><button class="btn danger" id="reset">Lernfortschritt löschen</button><p class="muted">Eigene Fragen bleiben erhalten.</p></div>
-      <button class="btn ghost" data-go="#/neu">🆕 Was ist neu?</button>
+      <button class="btn ghost" data-go="#/neu">${icon("news")} Was ist neu?</button>
       <div class="card"><p class="muted">Security LernApp · <a href="#/neu">Version ${esc(VERSION)}</a> · ${allQuestions().length} Fragen. Die Fragen sind selbst formuliert auf Grundlage der Gesetze (GG, GewO, BewachV, DSGVO, BDSG, BGB, StGB, StPO, WaffG, DGUV). Ohne Gewähr: Im Zweifel gilt der aktuelle Gesetzestext.</p></div>`;
     foot("");
     $("#showc").onchange = ev => { S.settings.showCount = ev.target.checked; S.settings._t = Date.now(); save(); toast("Gespeichert"); };
     $("#sound").onchange = ev => { S.settings.sound = ev.target.checked; S.settings._t = Date.now(); save(); if (ev.target.checked) SFX.ok(); toast(ev.target.checked ? "Töne an" : "Töne aus"); };
-    $("#look").onchange = ev => { S.settings.look = ev.target.value; S.settings._t = Date.now(); save(); applyLook(); SFX.whoosh(); toast(isHyper() ? "Hyper-Design an 🚀" : "Klassisches Design"); settingsPage(); };
+    $("#look").onchange = ev => { S.settings.look = ev.target.value; S.settings._t = Date.now(); save(); applyLook(); SFX.whoosh(); toast(isHyper() ? "Hyper-Design an" : "Klassisches Design"); settingsPage(); };
     document.querySelectorAll(".huepick button").forEach(b => b.onclick = () => {
       S.settings.hue = b.dataset.hue; S.settings._t = Date.now(); save(); applyLook(); SFX.sparkle();
       document.querySelectorAll(".huepick button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
@@ -1912,7 +1931,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       sv.disabled = true; sv.textContent = "Teste … (bis zu 1 Min.)";
       let box = $("#ailog0"); if (!box) { box = document.createElement("div"); box.id = "ailog0"; box.className = "muted"; box.style.fontSize = "13px"; sv.after(box); }
       box.innerHTML = "";
-      try { await setupAI(key, logTo(box)); toast("KI eingerichtet ✅"); settingsPage(); }
+      try { await setupAI(key, logTo(box)); toast("KI eingerichtet"); settingsPage(); }
       catch (err) {
         box.innerHTML += "<b>Fehler: " + esc(err.message) + "</b><br><br><b>Fehlersuche (dauert bis zu 3 Min.):</b><br>";
         await diagnoseAI(key, null, logTo(box));
@@ -1924,9 +1943,9 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const tb = $("#aitest"); if (tb) tb.onclick = async () => {
       const box = $("#ailog"); box.innerHTML = "Teste … (bis zu 1 Min.)<br>"; tb.disabled = true;
       try { const c = aiConf(); const lm = await listModels(c.key).catch(e => { box.innerHTML += "Modellliste: " + esc(e.message) + "<br>"; return null; });
-        if (lm) { c.models = lm.models.slice(0, 6); c.lite = lm.lite; aiSave(c); box.innerHTML += "Modellliste: ✅ " + lm.models.length + " Modelle (Weg „" + lm.way + "“)<br>"; }
+        if (lm) { c.models = lm.models.slice(0, 6); c.lite = lm.lite; aiSave(c); box.innerHTML += "Modellliste: OK, " + lm.models.length + " Modelle (Weg „" + lm.way + "“)<br>"; }
         const t = await callAI(c, [{ role: "user", content: "Antworte nur mit: OK" }], logTo(box));
-        box.innerHTML += "<b>Antwort: " + esc(t.slice(0, 80)) + "</b> – alles in Ordnung ✅"; }
+        box.innerHTML += "<b>Antwort: " + esc(t.slice(0, 80)) + "</b> – alles in Ordnung"; }
       catch (err) {
         box.innerHTML += "<b>Fehler: " + esc(err.message) + "</b><br><br><b>Fehlersuche (dauert bis zu 3 Min.):</b><br>";
         const c = aiConf(); await diagnoseAI(c.key, c.model, logTo(box));
@@ -1934,7 +1953,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       }
       tb.disabled = false;
       const cl = $("#aicopylog"); cl.style.display = "block";
-      cl.onclick = () => navigator.clipboard.writeText("Security LernApp " + VERSION + "\n" + box.innerText).then(() => toast("Kopiert ✅")).catch(() => toast("Kopieren nicht möglich"));
+      cl.onclick = () => navigator.clipboard.writeText("Security LernApp " + VERSION + "\n" + box.innerText).then(() => toast("Kopiert")).catch(() => toast("Kopieren nicht möglich"));
     };
     $("#exp").onclick = async () => {
       const name = "security-lernapp-backup-" + dayKey() + ".json", json = JSON.stringify(S);
@@ -1947,7 +1966,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     };
     $("#imp").onchange = ev => {
       const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.prog) throw 0; S = Object.assign({}, defaults, d); S.settings = Object.assign({ showCount: true, sound: true, goal: 20 }, S.settings || {}); S.days = S.days || {}; S.del = S.del || {}; save(); toast("Backup geladen ✅"); go("#/"); } catch (e) { toast("Ungültige Backup-Datei"); } };
+      const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.prog) throw 0; S = Object.assign({}, defaults, d); S.settings = Object.assign({ showCount: true, sound: true, goal: 20 }, S.settings || {}); S.days = S.days || {}; S.del = S.del || {}; save(); toast("Backup geladen"); go("#/"); } catch (e) { toast("Ungültige Backup-Datei"); } };
       r.readAsText(f);
     };
     // Lange Einstellungsseite: jeden Abschnitt zum Aufklappen machen, „Lernen“ ist offen
@@ -2105,14 +2124,14 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <input type="password" id="synctok" placeholder="GitHub-Schlüssel (ghp_…)" autocomplete="off"><button class="btn sec" id="syncgo">Verbinden</button>
       <p class="muted">Der Schlüssel darf nur auf Gists zugreifen, bleibt nur auf diesem Gerät und ist nicht im Backup. Dein KI-Schlüssel wird nie übertragen. Schon vorhandene Daten auf beiden Geräten werden zusammengeführt, es geht nichts verloren.</p></div>`;
     return `<div class="card" id="synccard"><h2>${icon("sync")} PC und Handy verbunden</h2>
-      <p>✅ GitHub-Konto <b>${esc(c.user || "")}</b></p><p class="muted" id="syncstate"></p>
+      <p>${icon("check")} GitHub-Konto <b>${esc(c.user || "")}</b></p><p class="muted" id="syncstate"></p>
       <p class="muted">Lernstand, eigene Fragen, Markierungen, Prüfungsergebnisse und Einstellungen werden automatisch abgeglichen: beim Öffnen, kurz nach jeder Antwort und alle 30 Sekunden. Eine laufende Prüfung bleibt auf dem Gerät, auf dem du sie angefangen hast.</p>
       <button class="btn sec" id="syncnow">Jetzt abgleichen</button><button class="btn danger" id="syncoff">Auf diesem Gerät trennen</button></div>`;
   }
   function showSyncState() {
     const el = $("#syncstate"); if (!el) return;
     const c = syncConf();
-    el.innerHTML = syncBusy ? "Gleiche ab …" : syncErr ? "⚠️ " + esc(syncErr) : c.last ? "Zuletzt abgeglichen: " + new Date(c.last).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Noch nicht abgeglichen";
+    el.innerHTML = syncBusy ? "Gleiche ab …" : syncErr ? icon("alert") + " " + esc(syncErr) : c.last ? "Zuletzt abgeglichen: " + new Date(c.last).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Noch nicht abgeglichen";
   }
   function bindSync() {
     showSyncState();
@@ -2124,11 +2143,11 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
         syncSave({ token, user: u.login });
         syncErr = ""; const changed = await syncNow();
         if (syncErr) throw new Error(syncErr);
-        toast(changed ? "Verbunden ✅ Daten vom anderen Gerät übernommen" : "Verbunden ✅");
+        toast(changed ? "Verbunden – Daten vom anderen Gerät übernommen" : "Verbunden");
         settingsPage();
       } catch (e) { syncSave({}); toast(e.message); go1.disabled = false; go1.textContent = "Verbinden"; }
     };
-    const now = $("#syncnow"); if (now) now.onclick = async () => { now.disabled = true; const p = syncNow(); showSyncState(); const ch = await p; now.disabled = false; toast(syncErr ? syncErr : ch ? "Neue Daten übernommen ✅" : "Alles aktuell ✅"); };
+    const now = $("#syncnow"); if (now) now.onclick = async () => { now.disabled = true; const p = syncNow(); showSyncState(); const ch = await p; now.disabled = false; toast(syncErr ? syncErr : ch ? "Neue Daten übernommen" : "Alles aktuell"); };
     const off = $("#syncoff"); if (off) off.onclick = () => {
       if (!confirm("Abgleich auf diesem Gerät beenden? Deine Daten bleiben hier und in GitHub erhalten.")) return;
       syncSave({}); toast("Getrennt"); settingsPage();
@@ -2232,7 +2251,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     if (idle) return applyUpdate();
     let b = $("#upd");
     if (!b) { b = document.createElement("div"); b.id = "upd"; b.className = "updbar"; document.body.appendChild(b); }
-    b.innerHTML = `<span>🔄 Version ${esc(v)} ist da</span><button id="updgo">Jetzt aktualisieren</button>`;
+    b.innerHTML = `<span>${icon("sync")} Version ${esc(v)} ist da</span><button id="updgo">Jetzt aktualisieren</button>`;
     $("#updgo").onclick = () => { saveExam(); applyUpdate(); }; // laufende Prüfung ist gespeichert und läuft nach dem Update weiter
   }
   async function applyUpdate() {
