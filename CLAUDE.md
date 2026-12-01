@@ -59,6 +59,9 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 ## Zoom
 - Rauszoomen ist gesperrt (Viewport `minimum-scale=1` + Abfangen der Pinch-Geste in `app.js`), Reinzoomen bleibt erlaubt. Nichts darf breiter als der Bildschirm werden (`overflow-wrap:anywhere`), sonst lässt iOS wieder rauszoomen.
 
+## Startseite (ab 4.3)
+- Nutzer fand die Handy-Übersicht schwierig. Startseite kompakt: Lernausweis (`.idcard.compact`), Heute-Karte, Knopf „Nächstes Häppchen“, Raster `.qgrid` mit 6 Schnellzugriffen (`.qk`), Tipp. Muss auf 375×667 ohne Scrollen bis zum Raster passen. Klasse `.quick` ist schon für die KI-Chips vergeben.
+
 ## Lernstand
 - Prozentzahl auf der Startseite = (sicher + 0,5 × „1× richtig“) / alle Fragen; unter 10 % mit einer Nachkommastelle. Absperrband: voller Teil = sicher, heller Teil = halbe Punkte.
 

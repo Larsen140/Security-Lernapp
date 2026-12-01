@@ -349,28 +349,25 @@
     const run = exam && !exam.done ? exam : null;
     const st = streak(), td = today(), goal = dailyGoal(), gpct = Math.min(100, td / goal * 100);
     let html = `${run ? `<button class="resume" data-go="#/pruefung/laeuft"><b>📝 Prüfung läuft</b><span>Frage ${run.i + 1} von ${run.list.length} · noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Min. · Weiter ▶</span></button>` : ""}
-      <div class="badge idcard">
-      <div class="idband"><span>Lernausweis</span><em>Sachkunde § 34a GewO</em></div>
+      <div class="badge idcard compact">
       <div class="idbody">
         <div class="idphoto"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="trk" cx="42" cy="42" r="38"/><circle class="val" id="pring" cx="42" cy="42" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8" data-off="${(238.8 * (1 - Math.min(100, pct) / 100)).toFixed(1)}"/></svg>
           <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.2 3.4 9.6 8 11 4.6-1.4 8-5.8 8-11V5l-8-3Z"/><path class="ck" d="m8.5 12.2 2.4 2.4 4.8-5"/></svg></div>
         <div class="idmain"><span class="idlabel">Dein Lernstand</span><div class="pct"><span id="pctnum" data-to="${pct}" data-dec="${pct > 0 && pct < 10 ? 1 : 0}">0</span><small>%</small></div>
-          <span class="idsub">${c.total} Fragen · ${pct >= 80 ? "fast prüfungsreif" : pct >= 50 ? "auf gutem Weg" : pct >= 20 ? "im Aufbau" : "gerade gestartet"}</span></div>
+          <span class="idsub">${c.gelb + c.gruen} von ${c.total} Fragen schon richtig</span></div>
       </div>
-      <div class="stats"><div class="st-g"><small>sicher</small><b>${c.gruen}</b></div><div class="st-y"><small>1× richtig</small><b>${c.gelb}</b></div><div class="st-r"><small>falsch</small><b>${c.rot}</b></div><div><small>neu</small><b>${c.neu}</b></div></div>
-      <div class="tape"><i id="tape" data-w="${pctSafe}"></i><i id="tape2" class="half" data-l="${pctSafe}" data-w="${pctHalf}"></i></div>
-      ${onlyOwn() ? `<div class="last">Fragen: nur deine eigenen (${S.custom.length}) · <a href="#/einstellungen" style="color:#FFCC5C">ändern</a></div>` : ""}</div>
+      <div class="tape"><i id="tape" data-w="${pctSafe}"></i><i id="tape2" class="half" data-l="${pctSafe}" data-w="${pctHalf}"></i></div></div>
       ${todayCard(st, td, goal, gpct, c)}
-      <button class="btn big" data-go="#/lernen/mix">▶ ${td < goal ? "Nächstes Häppchen" : "Bonus-Häppchen"}<small>10 Fragen, danach kurze Pause · ${c.rot ? "Fehler zuerst" : "neue zuerst"}</small></button>
-      ${tipCard()}
-      <div class="grid2">
-        <button class="tile" data-go="#/lernen/fehler"><span class="big">${icon("repeat")}</span><b>Fehler wiederholen</b><span class="muted">${wrong} ${wrong === 1 ? "Frage" : "Fragen"}</span></button>
-        <button class="tile" data-go="#/lernen/quick"><span class="big">${icon("bolt")}</span><b>Schnelltest</b><span class="muted">10 Zufallsfragen</span></button>
-        <button class="tile" data-go="#/markiert"><span class="big">${icon("star")}</span><b>Markierte Fragen</b><span class="muted">${flaggedCount()} ${flaggedCount() === 1 ? "Frage" : "Fragen"}</span></button>
-        <button class="tile" id="aihome"><span class="big">${icon("spark")}</span><b>KI-Lernhelfer</b><span class="muted">Frag alles zum Stoff</span></button>
+      <button class="btn big" data-go="#/lernen/mix">▶ ${td < goal ? "Nächstes Häppchen" : "Bonus-Häppchen"}<small>10 Fragen · ${c.rot ? "Fehler zuerst" : "neue zuerst"}</small></button>
+      <div class="qgrid" role="list">
+        <button class="qk" role="listitem" data-go="#/lernen/fehler"><span class="qi">${icon("repeat")}</span><b>Fehler</b><small>${wrong}</small></button>
+        <button class="qk" role="listitem" data-go="#/lernen/quick"><span class="qi">${icon("bolt")}</span><b>Schnelltest</b><small>10 Fragen</small></button>
+        <button class="qk" role="listitem" data-go="#/markiert"><span class="qi">${icon("star")}</span><b>Markiert</b><small>${flaggedCount()}</small></button>
+        <button class="qk" role="listitem" id="aihome"><span class="qi">${icon("spark")}</span><b>KI-Hilfe</b><small>frag alles</small></button>
+        <button class="qk" role="listitem" data-go="#/fokus"><span class="qi">${icon("target")}</span><b>Fokus</b><small>${(S.settings.focus || {}).min || 25} Min.</small></button>
+        <button class="qk" role="listitem" data-go="#/pruefung"><span class="qi">${icon("exam")}</span><b>Prüfung</b><small>${lastExam ? "zuletzt " + lastExam.pct + " %" : "82 Fragen"}</small></button>
       </div>
-      <button class="card examcard focuscard" data-go="#/fokus"><span class="big">${icon("target")}</span><span class="einfo"><b>Fokus-Runde</b><span class="muted">${(S.settings.focus || {}).min || 25} Min. konzentriert lernen, danach Pause</span></span><span class="chev">›</span></button>
-      <button class="card examcard" data-go="#/pruefung"><span class="big">${icon("exam")}</span><span class="einfo"><b>Prüfung simulieren</b><span class="muted">${examSize()} Fragen · 120 Min.${lastExam ? ` · zuletzt <b class="${lastExam.pass ? "pass" : "fail"}">${lastExam.pct} %</b>` : ""}</span></span><span class="chev">›</span></button>
+      ${tipCard()}
       ${syncLine()}
       ${VERSION ? `<button class="version" data-go="#/neu">Version ${esc(VERSION)} · Stand ${fmtDate(UPDATES[0].d)} · Was ist neu?</button>` : ""}`;
     $("#app").innerHTML = html; foot("");
@@ -415,7 +412,7 @@
         <div class="gin">${done ? "✅" : `<b>${td}</b><small>/${goal}</small>`}</div></div>
       <div class="tinfo"><b>${done ? "Tagesziel geschafft!" : "Häppchen " + bite().now + " von " + bite().of}</b>
         <div class="tchips"><span class="tchip ${st ? "fire" : ""}">${icon("flame")} <b>${st}</b> ${st === 1 ? "Tag" : "Tage"} in Folge</span>${exam}</div>
-        ${left && open ? `<span class="muted">${left > buffer() ? `${S.settings.plan === 2 ? "Alles sicher" : "Jede Frage 1× richtig"} bis ${fmtDate(doneBy())}, danach ${buffer()} Tage Wiederholung · ` : "Endspurt: wiederholen und Prüfung üben · "}${open} Fragen noch offen</span>` : left ? `<span class="muted">Alle Fragen sitzen – jetzt nur noch wiederholen 💪</span>` : ""}</div></div>`;
+        ${left && open ? `<span class="muted">${td} von ${goal} Fragen heute · Ziel bis ${fmtDate(doneBy()).replace(/\.\d{4}$/, ".")}</span>` : ""}</div></div>`;
   }
   // Prüfungstermin: Tage bis zur Prüfung und wie viele Fragen pro Tag dafür nötig sind
   function countdown() {

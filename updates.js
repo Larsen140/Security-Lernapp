@@ -2,6 +2,13 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.3", d: "2026-12-01", items: [
+      "Übersichtlichere Startseite auf dem Handy: oben dein Lernstand, darunter das heutige Ziel und ein großer Knopf „Nächstes Häppchen“",
+      "Sechs Schnellzugriffe in einem Raster: Fehler, Schnelltest, Markiert, KI-Hilfe, Fokus und Prüfung",
+      "Alles Wichtige passt ohne Scrollen auf den Bildschirm; doppelte Zahlen und lange Texte sind weg"
+    ]
+  },
+  {
     v: "4.2", d: "2026-12-01", items: [
       "Professioneller Look: Alle Emojis in Navigation, Kacheln, Knöpfen und Überschriften sind durch einheitliche Linien-Symbole ersetzt, auch die Symbole der 9 Sachgebiete",
       "Ruhigere Effekte: Hintergrund, Leuchten und Schatten sind dezenter, die Knöpfe flacher, die Kopfzeile ruhig statt wechselnd",

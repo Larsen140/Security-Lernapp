@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 4.2 vom 01.12.2026
+- **Version:** 4.3 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,11 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.3 – 01.12.2026
+- Übersichtlichere Startseite auf dem Handy: oben dein Lernstand, darunter das heutige Ziel und ein großer Knopf „Nächstes Häppchen“
+- Sechs Schnellzugriffe in einem Raster: Fehler, Schnelltest, Markiert, KI-Hilfe, Fokus und Prüfung
+- Alles Wichtige passt ohne Scrollen auf den Bildschirm; doppelte Zahlen und lange Texte sind weg
 
 ### 4.2 – 01.12.2026
 - „Noch professioneller“: Icon-Satz `ICONS`/`icon()` (Linien-SVG, `.icn`) statt Emojis in Tabs (`index.html`), Kacheln, Karten, Chips, Knöpfen, Überschriften und Sachgebieten (`TICON`, überschreibt `t.icon`). Hyper-Effekte gedämpft (Wolken, Gitter, Leuchtränder, Knopfkante 3 px, Kopfzeile ohne Animation)
