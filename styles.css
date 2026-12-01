@@ -882,3 +882,55 @@ html.hyper .qgrid .qk:nth-child(2){animation-delay:.04s}html.hyper .qgrid .qk:nt
 .runcard .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
 html.hyper .runcard .btn.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16);box-shadow:none;color:var(--hfg,var(--text))}
 html.hyper .runcard #dropExam{color:var(--red)}
+/* 4.6 Prüfungsreife und Fehler-Auswertung */
+.readycard .rtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.readycard .rtop b{display:block;font:700 40px/1 var(--display);margin-top:4px}
+.readycard .rverdict{font:600 15px var(--body);padding:5px 11px;border-radius:999px;background:var(--bg);white-space:nowrap}
+.readycard.good .rverdict{color:var(--green)}.readycard.close .rverdict{color:var(--signal)}.readycard.low .rverdict{color:var(--red)}
+.readycard .rbar{position:relative;height:12px;border-radius:6px;background:var(--line);margin-top:14px;overflow:visible}
+.readycard .rbar i{display:block;height:100%;border-radius:6px;background:var(--red)}
+.readycard.close .rbar i{background:var(--signal)}.readycard.good .rbar i{background:var(--green)}
+.readycard .r50{position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;background:var(--text);opacity:.7}
+.rgaps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html.hyper .readycard .rbar i{background:linear-gradient(90deg,var(--h1),var(--h2))}
+html.hyper .readycard.good .rbar i{background:linear-gradient(90deg,var(--h3),var(--green))}
+.perrow.lost{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto auto;align-items:center}
+.perrow.lost .flagbtn{padding:5px 9px;font-size:13px;white-space:nowrap}
+.perrow .okmark{color:var(--green);display:grid;place-items:center;width:32px}
+/* 4.6 Lernhilfen: Mündlich, Fälle, Spickzettel */
+.helprow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.hcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;min-height:44px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;text-align:center;box-shadow:var(--shadow)}
+.hcard:active{transform:scale(.96)}
+.hcard .qi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--bg);color:var(--primary)}
+.hcard .qi .icn{width:21px;height:21px;vertical-align:0}
+.hcard b{font:700 15px/1.15 var(--display)}.hcard small{font-size:13px;color:var(--muted)}
+html.hyper .hcard{border-color:rgba(255,255,255,.10)}
+html.hyper .hcard .qi{color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2))}
+html.hyper .hcard:nth-child(2) .qi{background:linear-gradient(135deg,var(--h2),var(--h3))}
+html.hyper .hcard:nth-child(3) .qi{background:linear-gradient(135deg,var(--h3),var(--h4))}
+html.hyper[data-hue=toxic] .hcard .qi,html.hyper[data-hue=gold] .hcard .qi{color:var(--hfg)}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:8px 13px;font:600 14px var(--body);cursor:pointer;min-height:38px}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+html.hyper .chip.on{background:linear-gradient(135deg,var(--h1),var(--h2));border-color:transparent;color:var(--hfg,#fff)}
+.card.load p{animation:shine 1.6s linear infinite;background:linear-gradient(90deg,var(--muted) 0 40%,var(--text) 50%,var(--muted) 60% 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.spsearch input{width:100%;margin-bottom:12px}
+.spsec summary h2{font-size:19px}
+.spitem{padding:12px 0;border-top:1px solid var(--line)}
+.spitem:first-of-type{border-top:0}
+.sphead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.sphead b{font:700 17px/1.2 var(--display)}
+.sppar{font:700 13px var(--body);padding:3px 8px;border-radius:8px;background:var(--bg);color:var(--primary);white-space:nowrap}
+html.hyper .sppar{color:var(--h2)}
+.spitem p{margin:6px 0 0;line-height:1.5}
+.spm{color:var(--muted);font-size:14px}
+.spm .icn{color:var(--signal)}
+.oralhero p{margin:10px 18px 4px;line-height:1.5}
+.oralq .qtext{margin-top:6px}
+.oralres .onote{font:700 22px var(--display);margin-bottom:6px}
+.oralres .onote b{font-size:34px}
+.oralres.ok .onote b{color:var(--green)}.oralres.bad .onote b{color:var(--red)}
+.oralres p{line-height:1.5}
+#oralans{width:100%;min-height:120px;margin-bottom:10px}
+.casetext{line-height:1.55;margin-bottom:10px;color:var(--text)}
+@media (prefers-reduced-motion:reduce){ .card.load p{animation:none;-webkit-text-fill-color:currentColor} }

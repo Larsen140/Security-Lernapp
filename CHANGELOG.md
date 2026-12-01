@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 4.5 vom 01.12.2026
+- **Version:** 4.6 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,14 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.6 – 01.12.2026
+- Neu unter Lernen: Mündliche Prüfung üben – die KI ist dein Prüfer, stellt 5 Fragen (oft als Fall aus dem Dienst), du antwortest gesprochen oder getippt und bekommst Note, Hinweise und eine Musterantwort
+- Neu unter Lernen: Fallbeispiele – kurze Szenen aus dem Dienst, du entscheidest, die KI erklärt die Rechtslage mit Paragraf
+- Neu unter Lernen: Paragraphen-Spickzettel mit den wichtigsten Vorschriften (Notwehr, Notstand, Festnahme, Selbsthilfe, Hausrecht, Strafrecht, § 34a, Datenschutz, Grundgesetz) in einfachen Worten, mit Suche
+- Prüfungsreife: Die Prüfungsseite schätzt, wie viel Prozent du heute hättest, und zeigt, wo die meisten Punkte fehlen
+- Nach jeder Prüfungssimulation: Auswertung, wo du Punkte verloren hast, mit Knopf zum gezielten Üben
+- Ähnliche Fragen werden gebündelt: Varianten derselben Frage zählen gemeinsam und kommen nicht doppelt im selben Häppchen
 
 ### 4.5 – 01.12.2026
 - Prüfung verlassen leicht gemacht: neuer Knopf „Pause“ neben der Uhr

@@ -64,6 +64,13 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 - Nutzer fand die Handy-Übersicht schwierig. Startseite kompakt: Lernausweis (`.idcard.compact`), Heute-Karte, Knopf „Nächstes Häppchen“, Raster `.qgrid` mit 6 Schnellzugriffen (`.qk`), Tipp. Muss auf 375×667 ohne Scrollen bis zum Raster passen. Klasse `.quick` ist schon für die KI-Chips vergeben.
 - Zielgerät des Nutzers: iPhone 15 (393×852, Statusleiste „black“, unten 34 px Sicherheitsabstand). Test mit Request-Interception, die `env(safe-area-inset-*)` ersetzt – Service Worker dafür abschalten, sonst kommt die alte CSS aus dem Cache. Keine Emojis in der Oberfläche (ab 4.4 komplett ersetzt; nur ✓/✗ und das ✅ im Importformat bleiben).
 
+## Endspurt-Funktionen (ab 4.6)
+- Varianten bündeln: `twins()` (gleiches Sachgebiet + gleiche richtige Antworten + Fragetext-Jaccard ≥ 0,55, bei kurzen Lösungen ≥ 0,85). `record()` und „geraten“ spiegeln den Lernstand über `mirrorTwins()` (Markierung `tw: 1`), `pickSmart()` nimmt pro Gruppe nur eine Frage, `dailyGoal()` zählt Gruppen einmal (Cache `slapp-goal` mit `u: 1`).
+- Prüfungsreife `readiness()`: Lernstand (sicher 92 %, 1× richtig 72 %, falsch 35 %, neu 40 %) gemischt mit Simulationen der letzten 10 Tage (`S.exams[].tp` = Punkte je Sachgebiet), gewichtet mit `examCount`. Anzeige auf `#/pruefung` und in der Kachel „Prüfung“.
+- Ergebnis-Seite: Karte „Wo du Punkte verloren hast“ (`.lostcard`) mit Üben-Knöpfen `#/lernen/t-<id>`.
+- Spickzettel `#/spick`, Inhalt in `spick.js` (`window.SL_SPICK`), selbst formuliert, keine § -Nummern ohne Prüfung ergänzen.
+- KI-Übungen: `#/muendlich` (`oralPage`, 5 Fragen, Bewertung „Note/Gut/Fehlt/Musterantwort“, Spracheingabe über `webkitSpeechRecognition`), `#/faelle` (`casePage`, KI liefert JSON-Fall, nächster Fall wird vorgeladen). Einstieg über die drei Karten `.helprow` oben auf der Lernen-Seite.
+
 ## Lernstand
 - Prozentzahl auf der Startseite = (sicher + 0,5 × „1× richtig“) / alle Fragen; unter 10 % mit einer Nachkommastelle. Absperrband: voller Teil = sicher, heller Teil = halbe Punkte.
 

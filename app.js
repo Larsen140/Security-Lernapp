@@ -155,13 +155,13 @@
   function dailyGoal() {
     const left = learnDays(); if (!left) return S.settings.goal || 20;
     const k = dayKey(); let g = null; try { g = JSON.parse(localStorage.getItem("slapp-goal")); } catch (e) {}
-    if (g && g.day === k && g.d === S.settings.examDate && g.b === buffer() && g.p === (S.settings.plan === 2 ? 2 : 1)) return g.n;
+    if (g && g.day === k && g.d === S.settings.examDate && g.b === buffer() && g.p === (S.settings.plan === 2 ? 2 : 1) && g.u === 1) return g.n;
     // Plan „1×“ (Standard): jede Frage, die noch nicht 1× richtig war, einmal richtig bis zum Puffer – die Tage danach
     // sind zum Wiederholen. Plan „2×“: jede noch nicht sichere Frage braucht zwei richtige Antworten.
-    const all = allQuestions(), twice = S.settings.plan === 2;
+    const tw = twins(), seen = new Set(), all = allQuestions().filter(q => { if (seen.has(q.id)) return false; seen.add(q.id); (tw[q.id] || []).forEach(x => seen.add(x)); return true; }), twice = S.settings.plan === 2;
     const need = twice ? all.filter(q => status(q) !== 3).length * 2 : all.filter(q => status(q) < 2).length;
     const n = Math.max(10, Math.ceil(need / left) + today());
-    try { localStorage.setItem("slapp-goal", JSON.stringify({ day: k, d: S.settings.examDate, b: buffer(), p: twice ? 2 : 1, n })); } catch (e) {}
+    try { localStorage.setItem("slapp-goal", JSON.stringify({ day: k, d: S.settings.examDate, b: buffer(), p: twice ? 2 : 1, u: 1, n })); } catch (e) {}
     return n;
   }
   // ---------- Look „Hyper“: Farben, 3D, Bewegung (Standard), „Klassisch“ = ruhiges Nachtschicht-Design ----------
@@ -233,11 +233,45 @@
     if (p.last === false) return 1;
     return p.s >= 2 ? 3 : 2;
   }
+  // Ähnliche Fragen bündeln (ab 4.6): Varianten = gleiches Sachgebiet, gleiche richtige Antwort(en) und fast gleicher
+  // Fragetext. Wer eine Variante beantwortet, hat die anderen mitgelernt: Lernstand wird gespiegelt, im selben Häppchen
+  // kommt nur eine Variante. Bei sehr kurzen Lösungen („Ja“, „Artikel 1“) muss der Fragetext fast identisch sein.
+  var TW = null, TWsig = "";
+  function twins() {
+    const sig = S.custom.length + ":" + (S.custom[S.custom.length - 1] || {}).id;
+    if (TW && TWsig === sig) return TW;
+    const words = t => String(t).toLowerCase().replace(/[^a-zäöüß0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2);
+    const ans = t => String(t).toLowerCase().replace(/[^a-zäöüß0-9]/g, " ").split(/\s+/).filter(Boolean).join(" ");
+    const by = {};
+    S.custom.forEach(c => { if (!c || !c.c || !c.c.length) return; const k = (c.topic || "") + "#" + c.c.map(i => ans(c.a[i])).sort().join("|"); (by[k] = by[k] || []).push(c); });
+    TW = {};
+    Object.entries(by).forEach(([k, v]) => {
+      if (v.length < 2) return;
+      const need = words(k.split("#")[1]).length < 4 ? 0.85 : 0.55;
+      const sets = v.map(c => new Set(words(c.q))), par = v.map((_, i) => i);
+      const f = i => { while (par[i] !== i) i = par[i]; return i; };
+      for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+        const A = sets[i], B = sets[j]; if (!A.size || !B.size) continue;
+        let n = 0; A.forEach(w => { if (B.has(w)) n++; });
+        if (n / (A.size + B.size - n) >= need) par[f(i)] = f(j);
+      }
+      const g = {}; v.forEach((c, i) => (g[f(i)] = g[f(i)] || []).push(c.id));
+      Object.values(g).forEach(ids => { if (ids.length > 1) ids.forEach(id => { TW[id] = ids.filter(x => x !== id); }); });
+    });
+    TWsig = sig; return TW;
+  }
+  // Lernstand einer Frage auf ihre Varianten übertragen (ohne die Tageszählung zu verdoppeln)
+  function mirrorTwins(id) {
+    const p = S.prog[id], tw = twins()[id]; if (!p || !tw) return;
+    tw.forEach(x => { const o = S.prog[x]; if (!o || (o.t || 0) < (p.t || 0)) S.prog[x] = Object.assign({}, p, { n: Math.max(p.n, (o && o.n) || 0), tw: 1 }); });
+  }
+  // Beim Start einmal angleichen: jeweils der neueste Stand einer Gruppe gilt für alle Varianten
+  setTimeout(() => { try { const tw = twins(); let ch = false; Object.keys(tw).forEach(id => { const p = S.prog[id]; if (p && tw[id].some(x => !S.prog[x] || (S.prog[x].t || 0) < (p.t || 0))) { mirrorTwins(id); ch = true; } }); if (ch) save(); } catch (e) {} }, 0);
   function record(q, ok) {
     const p = S.prog[q.id] || { n: 0, s: 0, w: 0 };
     p.n++; p.t = Date.now(); p.last = ok;
     if (ok) p.s++; else { p.s = 0; p.w++; }
-    const k = dayKey(); S.prog[q.id] = p; S.days[k] = today() + 1;
+    const k = dayKey(); S.prog[q.id] = p; delete p.tw; mirrorTwins(q.id); S.days[k] = today() + 1;
     // Zusätzlich pro Gerät zählen, damit beim Abgleich die Antworten von PC und Handy zusammengezählt werden
     S.dev = S.dev || {}; const mine = S.dev[deviceId()] = S.dev[deviceId()] || {}; mine[k] = (mine[k] || 0) + 1;
     save();
@@ -385,7 +419,7 @@
         <button class="qk" role="listitem" data-go="#/markiert"><span class="qi">${icon("star")}</span><b>Markiert</b><small>${flaggedCount()}</small></button>
         <button class="qk" role="listitem" id="aihome"><span class="qi">${icon("spark")}</span><b>KI-Hilfe</b><small>frag alles</small></button>
         <button class="qk" role="listitem" data-go="#/fokus"><span class="qi">${icon("target")}</span><b>Fokus</b><small>${(S.settings.focus || {}).min || 25} Min.</small></button>
-        <button class="qk" role="listitem" data-go="#/pruefung"><span class="qi">${icon("exam")}</span><b>Prüfung</b><small>${lastExam ? "zuletzt " + lastExam.pct + " %" : "82 Fragen"}</small></button>
+        <button class="qk" role="listitem" data-go="#/pruefung"><span class="qi">${icon("exam")}</span><b>Prüfung</b><small>Reife ca. ${readiness().pct} %</small></button>
       </div>
       ${tipCard()}
       ${syncLine()}
@@ -453,11 +487,147 @@
     return `<button class="syncline" data-go="#/einstellungen">${icon("cloud")} PC und Handy abgeglichen ${min < 1 ? "gerade eben" : "vor " + min + " Min."}</button>`;
   }
 
+  // ---------- Paragraphen-Spickzettel (ab 4.6, Inhalt in spick.js) ----------
+  function spickPage() {
+    clearTimer(); setHeader("Spickzettel", "#/themen"); foot("");
+    const data = window.SL_SPICK || [];
+    $("#app").innerHTML = `<p class="muted" style="margin:0 2px 12px">Die wichtigsten Vorschriften kurz und einfach. Vereinfacht in eigenen Worten – maßgeblich ist der Gesetzestext.</p>
+      <div class="spsearch"><input type="search" id="spq" placeholder="Suchen, z. B. Notwehr oder 127" aria-label="Spickzettel durchsuchen"></div>
+      ${data.map((sec, k) => `<details class="card fold spsec" ${k === 0 ? "open" : ""}><summary><h2>${icon(sec.ico)} ${esc(sec.t)}</h2></summary>
+        ${sec.items.map(it => `<div class="spitem"><div class="sphead"><span class="sppar">${esc(it.p)}</span><b>${esc(it.n)}</b></div><p>${it.x}</p><p class="spm">${icon("bulb")} ${esc(it.m)}</p></div>`).join("")}</details>`).join("")}
+      <p class="muted" id="spnone" style="display:none">Nichts gefunden.</p>`;
+    $("#spq").oninput = ev => {
+      const t = ev.target.value.trim().toLowerCase(); let hits = 0;
+      document.querySelectorAll(".spsec").forEach(sec => {
+        let any = false;
+        sec.querySelectorAll(".spitem").forEach(it => { const ok = !t || it.textContent.toLowerCase().includes(t); it.style.display = ok ? "" : "none"; if (ok) any = true; });
+        sec.style.display = any ? "" : "none"; if (t && any) sec.open = true; if (any) hits++;
+      });
+      $("#spnone").style.display = hits ? "none" : "";
+    };
+  }
+
+  // ---------- KI-Übungen: mündliche Prüfung und Fallbeispiele (ab 4.6) ----------
+  const AITOPICS = [["mix", "Gemischt"], ["umm", "Umgang mit Menschen"], ["recht", "Notrechte und Strafrecht"], ["gewo", "Gewerbe und Datenschutz"], ["sit", "Sicherheitstechnik"]];
+  const aiTopicText = k => ({ mix: "einem beliebigen Sachgebiet der Sachkundeprüfung", umm: "Umgang mit Menschen (Kommunikation, Deeskalation, Konflikte, Auftreten, Stress)", recht: "Notwehr, Notstand, Festnahmerecht nach § 127 StPO, Selbsthilfe und Besitzschutz im BGB, Hausrecht und Strafrecht", gewo: "Gewerberecht (§ 34a GewO, Bewachungsverordnung) und Datenschutz (DSGVO, BDSG)", sit: "Sicherheitstechnik und Unfallverhütung (Alarmanlagen, Brandschutz, Videotechnik, DGUV Vorschrift 23)" })[k] || "der Sachkundeprüfung";
+  const topicChips = (cur, id) => `<div class="chiprow" id="${id}">${AITOPICS.map(([k, n]) => `<button class="chip ${k === cur ? "on" : ""}" data-k="${k}">${esc(n)}</button>`).join("")}</div>`;
+  const noKeyCard = what => `<div class="card"><h2>${icon("spark")} KI wird gebraucht</h2><p>${what} braucht den KI-Lernhelfer mit deinem Google-Gemini-Schlüssel.</p><button class="btn" data-go="#/einstellungen">Zu den Einstellungen</button></div>`;
+  const aiClean = t => String(t || "").replace(/[*#_`]/g, "").trim();
+  let oral = null;
+  function oralPage() {
+    clearTimer(); setHeader("Mündliche Prüfung", "#/themen");
+    if (!aiConf().key) { foot(""); $("#app").innerHTML = noKeyCard("Die mündliche Prüfung"); return; }
+    if (!oral || oral.done) {
+      const k = (oral && oral.k) || "mix";
+      $("#app").innerHTML = `<div class="badge thero oralhero"><div class="top"><div class="title">Üben wie vor der IHK<b>Mündliche Prüfung</b></div></div>
+        <p>Die KI ist dein Prüfer: Sie stellt 5 Fragen, oft als kleiner Fall aus dem Dienst. Du antwortest mit eigenen Worten – gesprochen oder getippt. Danach bekommst du eine Note von 0 bis 3, was gefehlt hat und eine Musterantwort.</p></div>
+        ${oral && oral.done ? `<div class="card"><h2>Letzte Runde: ${oral.pts} von ${oral.n * 3} Punkten</h2><p class="muted">${oral.pts * 2 >= oral.n * 3 ? "Das hätte gereicht." : "Noch zu wenig – übe die Themen mit den Musterantworten."}</p></div>` : ""}
+        <div class="card"><h2>Thema</h2>${topicChips(k, "oraltop")}<p class="muted">Tipp: In der echten mündlichen Prüfung geht es oft um <b>Umgang mit Menschen</b> und <b>Notrechte</b>.</p></div>`;
+      document.querySelectorAll("#oraltop .chip").forEach(b => b.onclick = () => { document.querySelectorAll("#oraltop .chip").forEach(x => x.classList.toggle("on", x === b)); oral = Object.assign(oral || {}, { k: b.dataset.k }); });
+      foot(`<button class="btn" id="oralgo">${icon("mic")} Prüfung beginnen</button>`);
+      $("#oralgo").onclick = () => { const kk = (document.querySelector("#oraltop .chip.on") || {}).dataset; oral = { k: (kk && kk.k) || "mix", i: 0, n: 5, pts: 0, asked: [], q: null, res: null }; oralNext(); };
+      return;
+    }
+    oralRender();
+  }
+  function oralNext() {
+    const o = oral; o.q = null; o.res = null; o.ans = ""; oralRender();
+    const msgs = [{ role: "user", content: `Du bist Prüfer in der mündlichen Sachkundeprüfung nach § 34a GewO vor der IHK. Stelle mir EINE typische mündliche Prüfungsfrage zu ${aiTopicText(o.k)}. Am besten als kurzer, realistischer Fall aus dem Dienstalltag einer Sicherheitskraft mit der Frage, wie ich handle oder was rechtlich gilt. Höchstens 3 kurze Sätze, du-Form, einfache Sprache.${o.asked.length ? " Nicht wieder diese Themen: " + o.asked.join(" | ") : ""} Antworte nur mit der Frage, ohne Einleitung.` }];
+    callAI(aiConf(), msgs).then(t => { if (oral !== o) return; o.q = aiClean(t); o.asked.push(o.q.slice(0, 80)); oralRender(); if (TTS.has && TTS.conf().auto) TTS.speak([o.q], "oral"); })
+      .catch(err => { if (oral !== o) return; o.q = ""; o.err = err.message; oralRender(); });
+  }
+  function oralRender() {
+    const o = oral; setHeader("Mündlich · " + (o.i + 1) + " von " + o.n, () => { oral = null; TTS.stop(); go("#/themen"); });
+    if (o.q === null) { foot(""); $("#app").innerHTML = `<div class="card load oralq"><p class="muted">Der Prüfer überlegt sich eine Frage …</p></div>`; return; }
+    if (!o.q) { $("#app").innerHTML = `<div class="card"><h2>Die KI antwortet gerade nicht</h2><p class="muted">${esc(o.err || "")}</p></div>`; foot(`<button class="btn" id="oralre">Nochmal versuchen</button>`); $("#oralre").onclick = oralNext; return; }
+    const rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    $("#app").innerHTML = `<div class="progress"><span style="width:${o.i / o.n * 100}%"></span></div>
+      <div class="card oralq"><div class="qhead"><span class="muted">Prüfer fragt</span>${TTS.has ? `<button class="flagbtn" id="oralspeak">${icon("speaker")} Vorlesen</button>` : ""}</div><div class="qtext">${esc(o.q)}</div></div>
+      ${o.res ? `<div class="card oralres ${o.res.note >= 2 ? "ok" : "bad"}"><div class="onote"><b>${o.res.note}</b> von 3 Punkten</div>
+        ${o.ans ? `<p class="muted"><b>Deine Antwort:</b> ${esc(o.ans)}</p>` : ""}
+        ${o.res.good ? `<p><b>Gut:</b> ${esc(o.res.good)}</p>` : ""}${o.res.miss ? `<p><b>Fehlt:</b> ${esc(o.res.miss)}</p>` : ""}
+        <div class="why"><b>${icon("bulb")} Musterantwort</b><p>${esc(o.res.model)}</p></div></div>`
+      : `<div class="card"><label for="oralans">Deine Antwort</label><textarea id="oralans" rows="5" placeholder="Antworte mit eigenen Worten …">${esc(o.ans || "")}</textarea>
+        ${rec ? `<button class="btn sec" id="oralmic">${icon("mic")} Sprechen</button><p class="muted" id="oralmicst" style="margin:6px 0 0"></p>` : `<p class="muted">Spracheingabe: tippe ins Feld und nutze das Mikrofon deiner Tastatur.</p>`}</div>`}`;
+    if ($("#oralspeak")) $("#oralspeak").onclick = () => TTS.id() === "oral" ? TTS.stop() : TTS.speak([o.q].concat(o.res ? ["Musterantwort: " + o.res.model] : []), "oral");
+    if (o.res) {
+      foot(`<button class="btn" id="oralnext">${o.i + 1 < o.n ? "Nächste Frage" : "Auswertung"}</button>`);
+      $("#oralnext").onclick = () => { TTS.stop(); o.i++; if (o.i >= o.n) { o.done = true; oralPage(); } else oralNext(); };
+      return;
+    }
+    const ta = $("#oralans"); ta.oninput = () => { o.ans = ta.value; };
+    if ($("#oralmic")) {
+      let r = null;
+      $("#oralmic").onclick = () => {
+        if (r) { r.stop(); return; }
+        r = new rec(); r.lang = "de-DE"; r.interimResults = true; r.continuous = true;
+        const base = ta.value ? ta.value.trim() + " " : "";
+        r.onresult = ev => { let t = ""; for (const x of ev.results) t += x[0].transcript; ta.value = base + t; o.ans = ta.value; };
+        r.onerror = ev => { $("#oralmicst").textContent = ev.error === "not-allowed" ? "Mikrofon nicht erlaubt – bitte in den Einstellungen freigeben oder tippen." : "Spracheingabe abgebrochen."; };
+        r.onend = () => { r = null; const b = $("#oralmic"); if (b) b.innerHTML = icon("mic") + " Sprechen"; };
+        try { r.start(); $("#oralmic").innerHTML = icon("stop") + " Fertig gesprochen"; $("#oralmicst").textContent = "Ich höre zu …"; } catch (e) { r = null; }
+      };
+    }
+    foot(`<button class="btn sec" id="oralidk">${icon("help")} Weiß nicht</button><button class="btn" id="oralok">Antwort abgeben</button>`);
+    const send = idk => {
+      const a = idk ? "" : ta.value.trim(); if (!idk && !a) { ta.focus(); return; }
+      o.ans = a; $("#oralok").disabled = true; $("#oralidk").disabled = true; $("#oralok").textContent = "Prüfer bewertet …";
+      const msgs = [{ role: "user", content: `Du bist Prüfer in der mündlichen Sachkundeprüfung nach § 34a GewO. Frage: ${o.q}\nAntwort des Prüflings: ${a || "(weiß es nicht)"}\n\nBewerte fair wie ein IHK-Prüfer. Antworte GENAU in diesem Format, ohne Markdown:\nNote: <0 bis 3>\nGut: <was gestimmt hat, ein Satz, oder leer>\nFehlt: <was gefehlt hat oder falsch war, ein Satz>\nMusterantwort: <2 bis 3 einfache Sätze, mit Paragraf wenn passend>` }];
+      callAI(aiConf(), msgs).then(t => {
+        if (oral !== o) return; t = aiClean(t);
+        const get = k => ((t.match(new RegExp(k + ":\\s*([\\s\\S]*?)(?=\\n(?:Note|Gut|Fehlt|Musterantwort):|$)", "i")) || [])[1] || "").trim();
+        const note = Math.max(0, Math.min(3, parseInt(get("Note"), 10) || 0));
+        o.res = { note, good: get("Gut"), miss: get("Fehlt"), model: get("Musterantwort") || t }; o.pts += note;
+        note >= 2 ? SFX.ok() : SFX.bad(); oralRender();
+      }).catch(err => { if (oral !== o) return; toast("Bewertung klappt gerade nicht – nochmal tippen"); oralRender(); });
+    };
+    $("#oralok").onclick = () => send(false); $("#oralidk").onclick = () => send(true);
+  }
+
+  let kase = null, kaseNext = null, kaseTopic = "mix";
+  function caseJob(k) {
+    const msgs = [{ role: "user", content: `Erzeuge EINEN kurzen, realistischen Fall aus dem Dienstalltag einer Sicherheitskraft zum Thema ${aiTopicText(k)} für die Sachkundeprüfung nach § 34a GewO. Die Rechtslage muss eindeutig und korrekt sein (deutsches Recht). Antworte NUR mit JSON in genau dieser Form:\n{"fall":"2 bis 3 Sätze","frage":"Was darfst/solltest du tun?","optionen":["…","…","…","…"],"richtig":[Index oder Indizes ab 0],"erklaerung":"2 bis 3 einfache Sätze mit Paragraf","merksatz":"höchstens 12 Wörter"}` }];
+    return callAI(aiConf(), msgs).then(t => {
+      const m = String(t).match(/\{[\s\S]*\}/); if (!m) throw new Error("Antwort war kein Fall");
+      const d = JSON.parse(m[0]);
+      if (!d.fall || !Array.isArray(d.optionen) || d.optionen.length < 2 || !Array.isArray(d.richtig) || !d.richtig.length) throw new Error("Fall unvollständig");
+      d.richtig = d.richtig.map(Number).filter(i => i >= 0 && i < d.optionen.length); if (!d.richtig.length) throw new Error("Fall unvollständig");
+      return d;
+    });
+  }
+  function casePage() {
+    clearTimer(); setHeader("Fallbeispiele", "#/themen");
+    if (!aiConf().key) { foot(""); $("#app").innerHTML = noKeyCard("Fallbeispiele"); return; }
+    if (!kase) { kase = { load: true, sel: [] }; const j = kaseNext || caseJob(kaseTopic); kaseNext = null; j.then(d => { kase = { d, sel: [], k: kaseTopic }; caseRender(); kaseNext = caseJob(kaseTopic); kaseNext.catch(() => { kaseNext = null; }); }).catch(err => { kase = { err: err.message }; caseRender(); }); }
+    caseRender();
+  }
+  function caseRender() {
+    if (!location.hash.startsWith("#/faelle")) return;
+    const c = kase, sn = {};
+    const top = `<div class="card"><p class="muted" style="margin-top:0">Ein kurzer Fall aus dem Dienst: Du entscheidest, die KI erklärt die Rechtslage.</p>${topicChips(kaseTopic, "casetop")}</div>`;
+    if (c.load) { foot(""); $("#app").innerHTML = top + `<div class="card load"><p class="muted">Die KI denkt sich einen Fall aus …</p></div>`; }
+    else if (c.err) { $("#app").innerHTML = top + `<div class="card"><h2>Das hat nicht geklappt</h2><p class="muted">${esc(c.err)}</p></div>`; foot(`<button class="btn" id="casenew">Neuer Fall</button>`); }
+    else {
+      const d = c.d, ok = c.checked && d.richtig.length === c.sel.length && c.sel.every(i => d.richtig.includes(i));
+      $("#app").innerHTML = top + `<div class="card qcard"><div class="casetext">${abx(esc(d.fall), sn)}</div><div class="qtext">${abx(esc(d.frage || "Was ist richtig?"), sn)}</div>
+        <div class="hint">${d.richtig.length === 1 ? "1 Antwort ist richtig" : d.richtig.length + " Antworten sind richtig"}</div>
+        ${d.optionen.map((a, i) => { const s = c.sel.includes(i), g = d.richtig.includes(i), cls = c.checked ? (g && s ? "ok sel" : g ? "ok miss" : s ? "bad" : "") : s ? "sel" : "";
+          return `<button class="ans ${cls}" data-i="${i}" ${c.checked ? "disabled" : ""}><span class="box">${c.checked ? (g ? "✓" : s ? "✗" : String.fromCharCode(65 + i)) : s ? "✓" : String.fromCharCode(65 + i)}</span><span>${abx(esc(a), sn)}</span></button>`; }).join("")}
+        ${c.checked ? `<div class="expl ${ok ? "ok" : "bad"}"><b>${ok ? "Richtig entschieden" : "Nicht ganz"}</b><p>${abx(esc(d.erklaerung || ""), sn)}</p>${d.merksatz ? `<p class="spm">${icon("bulb")} ${esc(d.merksatz)}</p>` : ""}</div>` : ""}</div>`;
+      document.querySelectorAll(".qcard .ans:not([disabled])").forEach(b => b.onclick = () => { const i = +b.dataset.i; c.sel = c.sel.includes(i) ? c.sel.filter(x => x !== i) : c.sel.concat(i); SFX.tap(); caseRender(); });
+      if (c.checked) foot(`<button class="btn" id="casenew">Nächster Fall</button>`);
+      else { foot(`<button class="btn" id="casechk" ${c.sel.length ? "" : "disabled"}>Prüfen</button>`); $("#casechk").onclick = () => { c.checked = true; const good = d.richtig.length === c.sel.length && c.sel.every(i => d.richtig.includes(i)); good ? SFX.ok() : SFX.bad(); caseRender(); }; }
+    }
+    document.querySelectorAll("#casetop .chip").forEach(b => b.onclick = () => { if (kaseTopic === b.dataset.k) return; kaseTopic = b.dataset.k; kaseNext = null; kase = null; casePage(); });
+    const nb = $("#casenew"); if (nb) nb.onclick = () => { if (kaseNext && kase && kase.k !== kaseTopic) kaseNext = null; kase = null; casePage(); window.scrollTo(0, 0); };
+  }
+
   // ---------- Lernen: alle Sachgebiete ----------
   function topicsPage() {
     clearTimer();
     setHeader("Lernen", null);
-    let html = `<p class="muted" style="margin:0 2px 12px">Wähle ein Sachgebiet. Die Zahl rechts zeigt, wie viel du davon sicher kannst.</p>`;
+    let html = `<div class="helprow"><button class="hcard" data-go="#/muendlich"><span class="qi">${icon("mic")}</span><b>Mündlich üben</b><small>KI als Prüfer</small></button><button class="hcard" data-go="#/faelle"><span class="qi">${icon("people")}</span><b>Fälle</b><small>aus dem Dienst</small></button><button class="hcard" data-go="#/spick"><span class="qi">${icon("para")}</span><b>Spickzettel</b><small>wichtige §§</small></button></div>
+      <p class="muted" style="margin:0 2px 12px">Wähle ein Sachgebiet. Die Zahl rechts zeigt, wie viel du davon sicher kannst.</p>`;
     TOPICS.forEach((t, k) => {
       const tc = counts(questionsOf(t.id)), p = tc.total ? Math.round((tc.gruen + tc.gelb / 2) / tc.total * 100) : 0;
       html += `<button class="card topic" data-go="#/thema/${t.id}" style="--d:${k * 35}ms"><div class="ico">${t.icon}</div><div class="info">
@@ -501,7 +671,12 @@
   function pickSmart(list, n) {
     const prio = q => ({ 1: 0, 0: 1, 2: 2, 3: 3 })[status(q)];
     const age = q => (S.prog[q.id] && S.prog[q.id].t) || 0;
-    return shuffle(list).sort((a, b) => prio(a) - prio(b) || age(a) - age(b)).slice(0, n);
+    const tw = twins(), seen = new Set(), out = [];
+    for (const q of shuffle(list).sort((a, b) => prio(a) - prio(b) || age(a) - age(b))) {
+      if (seen.has(q.id)) continue; out.push(q); seen.add(q.id); (tw[q.id] || []).forEach(x => seen.add(x));
+      if (out.length >= n) break;
+    }
+    return out;
   }
   function startLearn(mode) {
     let list, title, back = "#/";
@@ -845,7 +1020,7 @@
       const sub = idk || guessed ? "Lies dir die Erklärung durch, die Frage kommt gleich wieder" : ok && s.combo >= 3 ? s.combo + " in Folge" : !ok ? "Richtig ist " + (q.c.length === 1 ? "die grün markierte Antwort" : "grün markiert") : "";
       const why = q.e || q.ke;
       html += `<div class="expl ${ok ? "ok" : idk || guessed ? "idk" : "bad"}"><div class="vhead"><span class="vico">${ok ? "✓" : idk || guessed ? "?" : "✗"}</span><b>${head}</b>${sub ? `<span class="vsub">${sub}</span>` : ""}</div>
-        ${why ? `<div class="why"><b>${icon("bulb")} Warum?</b><p>${abx(why, sn)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>${icon("bulb")} Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">💡 Warum ist das so? KI fragen</button>`}
+        ${why ? `<div class="why"><b>${icon("bulb")} Warum?</b><p>${abx(why, sn)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>${icon("bulb")} Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">${icon("bulb")} Warum ist das so? KI fragen</button>`}
         ${q.p ? `<span class="para">${icon("para")} ${abx(q.p, sn)}</span>` : ""}
         ${isRight(q, s.sel) && !idk && !guessed ? `<button class="guessbtn" id="guess">${icon("dice")} War nur geraten</button>` : ""}</div>`;
     }
@@ -859,7 +1034,7 @@
       // Richtig, aber geraten: zählt nicht als gewusst, die Frage kommt in dieser Runde nochmal
       s.guessed = s.guessed || {}; s.guessed[s.i] = 1; s.right = Math.max(0, s.right - 1); s.combo = 0;
       if (s.hist.length) s.hist[s.hist.length - 1] = false;
-      const p = S.prog[q.id]; if (p) { p.s = 0; p.last = false; p.w = (p.w || 0) + 1; p.t = Date.now(); save(); }
+      const p = S.prog[q.id]; if (p) { p.s = 0; p.last = false; p.w = (p.w || 0) + 1; p.t = Date.now(); delete p.tw; mirrorTwins(q.id); save(); }
       if (focus && s.focus) focus.right = Math.max(0, focus.right - 1);
       requeue(s, q); SFX.tap(); renderQ();
     };
@@ -1187,6 +1362,23 @@
     } catch (e) { return null; }
   }
   let exam = loadExam();
+  // Prüfungsreife (ab 4.6): geschätzter Punkteanteil, wenn heute Prüfung wäre. Je Sachgebiet aus dem Lernstand
+  // (sicher 92 %, 1× richtig 72 %, falsch 35 %, neu 40 % der Punkte) und – falls vorhanden – den Simulationen der
+  // letzten 10 Tage (je zur Hälfte). Gewichtet mit der Fragenzahl des Sachgebiets in der echten Prüfung.
+  function readiness() {
+    const W = { 0: 0.4, 1: 0.35, 2: 0.72, 3: 0.92 }, since = Date.now() - 10 * 864e5;
+    const recent = (S.exams || []).filter(x => x.d > since && x.tp);
+    let sum = 0, wsum = 0; const rows = [];
+    TOPICS.forEach(t => {
+      const qs = questionsOf(t.id); if (!qs.length || !t.examCount) return;
+      let f = qs.reduce((n, q) => n + W[status(q)], 0) / qs.length;
+      const ex = recent.map(x => x.tp[t.id]).filter(o => o && o[1]);
+      if (ex.length) f = f / 2 + ex.reduce((n, o) => n + o[0] / o[1], 0) / ex.length / 2;
+      sum += f * t.examCount; wsum += t.examCount; rows.push({ t, f, gap: (1 - f) * t.examCount });
+    });
+    const pct = wsum ? Math.round(sum / wsum * 100) : 0;
+    return { pct, rows: rows.sort((a, b) => b.gap - a.gap), exams: recent.length };
+  }
   function examIntro() {
     clearTimer();
     setHeader("Prüfungssimulation", null);
@@ -1194,6 +1386,11 @@
     const run = exam && !exam.done ? exam : null;
     $("#app").innerHTML = `${run ? `<div class="card runcard"><h2>${icon("clock")} Prüfung pausiert</h2><p>Die Zeit läuft weiter. Frage ${run.i + 1} von ${run.list.length}, ${run.ans.filter(a => a.length).length} beantwortet, noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Minuten.</p>
       <button class="btn" data-go="#/pruefung/laeuft">Prüfung fortsetzen ▶</button><button class="btn ghost" id="dropExam">Prüfung abbrechen</button><button class="btn ghost" data-go="#/">Zur Startseite (später weitermachen)</button></div>` : ""}
+      ${(() => { const r = readiness(), top = r.rows.slice(0, 2), ok = r.pct >= 60 ? "good" : r.pct >= 50 ? "close" : "low";
+        return `<div class="card readycard ${ok}"><div class="rtop"><div><span class="muted">Prüfungsreife heute</span><b>ca. ${r.pct} %</b></div><span class="rverdict">${ok === "good" ? "würde reichen" : ok === "close" ? "knapp" : "noch zu wenig"}</span></div>
+        <div class="rbar"><i style="width:${r.pct}%"></i><span class="r50" title="bestanden ab 50 %"></span></div>
+        <p class="muted" style="margin:8px 0 0">Bestanden ab 50 %. Geschätzt aus deinem Lernstand${r.exams ? " und " + r.exams + (r.exams === 1 ? " Simulation" : " Simulationen") + " der letzten Tage" : " – eine Simulation macht die Schätzung genauer"}. Die meisten Punkte fehlen in:</p>
+        <div class="rgaps">${top.map(x => `<button class="flagbtn" data-go="#/lernen/t-${x.t.id}">${x.t.icon} ${esc(x.t.short)} · ${Math.round(x.f * 100)} %</button>`).join("")}</div></div>`; })()}
       <div class="examhero"><h2>Wie in der IHK-Prüfung</h2>
         <div class="efacts"><div><b>${examSize()}</b>Fragen</div><div><b>120</b>Minuten</div><div><b>50 %</b>zum Bestehen</div></div></div>
       <div class="card"><h3>So wird gewertet</h3>
@@ -1271,7 +1468,8 @@
     e.max = e.list.reduce((n, q) => n + q.c.length, 0);
     e.list.forEach((q, i) => record(q, e.res[i]));
     const right = e.res.filter(Boolean).length, got = e.pts.reduce((a, b) => a + b, 0), pct = Math.round(got / e.max * 100);
-    S.exams.push({ d: Date.now(), right, total: e.list.length, pts: got, max: e.max, pct, pass: got * 2 >= e.max }); save(); saveExam();
+    const tp = {}; e.list.forEach((q, i) => { const o = tp[q.topic] = tp[q.topic] || [0, 0]; o[0] += e.pts[i]; o[1] += q.c.length; });
+    S.exams.push({ d: Date.now(), right, total: e.list.length, pts: got, max: e.max, pct, pass: got * 2 >= e.max, tp }); save(); saveExam();
     if (location.hash === "#/pruefung/ergebnis") router(true); else go("#/pruefung/ergebnis");
   }
   function examResult() {
@@ -1282,8 +1480,10 @@
     const per = TOPICS.map(t => { const idx = e.list.map((q, i) => i).filter(i => e.list[i].topic === t.id); return { t, r: idx.reduce((n, i) => n + e.pts[i], 0), n: idx.reduce((n, i) => n + e.list[i].c.length, 0) }; }).filter(x => x.n);
     $("#app").innerHTML = `<div class="card" style="text-align:center;padding:24px 16px"><div class="result ${pass ? "pass" : "fail"}"><span id="epct" data-to="${pct}">0</span> %</div>
       <div class="stamp ${pass ? "pass" : "fail"}">${pass ? "Bestanden" : "Nicht bestanden"}</div><p style="margin:16px 0 2px"><b>${got} von ${e.max} Punkten</b> · bestanden ab ${Math.ceil(e.max / 2)}</p><p class="muted" style="margin:0">${right} von ${e.list.length} Fragen vollständig richtig</p></div>
-      <div class="card"><h3 style="margin-top:0">Nach Sachgebiet</h3>${per.map(x => { const q = Math.round(x.r / x.n * 100); return `<div class="perrow"><span>${x.t.icon} ${esc(x.t.short)}</span><span class="pbar"><i class="${q >= 50 ? "g" : "r"}" style="width:${q}%"></i></span><span class="n">${x.r}/${x.n}</span></div>`; }).join("")}
-      <p class="muted" style="margin-bottom:0">Rot = unter 50 %. Diese Sachgebiete solltest du noch üben.</p></div>
+      ${(() => { const lost = per.map(x => Object.assign({ l: x.n - x.r }, x)).sort((a, b) => b.l - a.l), top = lost.filter(x => x.l > 0).slice(0, 2), gain = top.reduce((n, x) => n + Math.floor(x.l / 2), 0);
+        return `<div class="card lostcard"><h3 style="margin-top:0">Wo du Punkte verloren hast</h3>${top.length ? `<p class="muted" style="margin-top:0">Am meisten in <b>${top.map(x => esc(x.t.short) + " (−" + x.l + ")").join("</b> und <b>")}</b>. Holst du dort die Hälfte zurück, wären es <b>${Math.min(100, Math.round((got + gain) / e.max * 100))} %</b>.</p>` : ""}
+        ${lost.map(x => { const q = Math.round(x.r / x.n * 100); return `<div class="perrow lost"><span>${x.t.icon} ${esc(x.t.short)}</span><span class="pbar"><i class="${q >= 50 ? "g" : "r"}" style="width:${q}%"></i></span><span class="n">${x.r}/${x.n}</span>${x.l ? `<button class="flagbtn" data-go="#/lernen/t-${x.t.id}">−${x.l} · üben</button>` : `<span class="okmark">${icon("check")}</span>`}</div>`; }).join("")}
+        <p class="muted" style="margin-bottom:0">Sortiert nach verlorenen Punkten. „üben“ startet ein Häppchen aus diesem Sachgebiet, Fehler zuerst.</p></div>`; })()}
       <div class="card"><h3>Fragen ansehen</h3><div class="muted" style="margin-bottom:8px">Grün = vollständig richtig, Rot = nicht vollständig richtig. Tippe auf eine Nummer.</div>
       <div class="navgrid">${e.list.map((_, i) => `<button data-n="${i}" class="${e.res[i] ? "ok" : "no"}">${i + 1}</button>`).join("")}</div></div>
       <div id="review"></div>`;
@@ -1898,6 +2098,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <div class="card"><h2>${icon("book")} Fragen</h2>
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="onlyown" style="width:22px;height:22px;margin:0" ${onlyOwn() ? "checked" : ""} ${S.custom.length ? "" : "disabled"}> Nur meine eigenen Fragen verwenden (${S.custom.length})</label>
       <p class="muted">${S.custom.length ? "Ist das an, nutzen Lernen, Fehler wiederholen und Prüfung nur deine eigenen und importierten Fragen. Die eingebauten Fragen und dein Lernstand dazu bleiben erhalten und sind wieder da, wenn du das ausschaltest." : "Du hast noch keine eigenen Fragen. Importiere sie unter „Eigene Fragen“."}</p></div>
+      ${(() => { const tw = twins(), ids = Object.keys(tw); if (!ids.length) return ""; const groups = new Set(ids.map(id => [id].concat(tw[id]).sort()[0])).size; return `<p class="muted">${icon("copy")} <b>${ids.length} Fragen</b> sind Varianten derselben Frage (${groups} Gruppen). Sie werden gebündelt: Lernst du eine, zählen die anderen mit, und im selben Häppchen kommt nur eine davon.</p>`; })()}
       <div class="card"><h2>${icon("spark")} KI-Lernhelfer</h2>
       <p class="muted"><b>Ohne Einrichtung:</b> Der Knopf „KI-Hilfe“ kopiert die Frage und öffnet Google Gemini (gemini.google.com, kostenloses Google-Konto genügt).<br>
       <b>Mit eigenem Schlüssel:</b> Chat direkt in der App. Es funktioniert nur ein <b>Google-Gemini-Schlüssel, der mit „AQ.“ beginnt</b> (kostenlos erhältlich auf <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>). Der Schlüssel bleibt nur auf diesem Gerät und ist nicht im Backup.</p>
@@ -2175,7 +2376,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     const h = location.hash || "#/";
     const parts = h.slice(2).split("/");
     window.scrollTo(0, 0);
-    const tab = { "": "start", themen: "lernen", thema: "lernen", kapitel: "lernen", lernen: "lernen", markiert: "lernen", pruefung: "pruefung", fokus: "start", eigene: "fragen", einstellungen: "mehr", neu: "mehr" }[parts[0]] || "start";
+    const tab = { "": "start", themen: "lernen", thema: "lernen", kapitel: "lernen", lernen: "lernen", markiert: "lernen", spick: "lernen", muendlich: "lernen", faelle: "lernen", pruefung: "pruefung", fokus: "start", eigene: "fragen", einstellungen: "mehr", neu: "mehr" }[parts[0]] || "start";
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
     document.body.dataset.page = parts[0] || "start";
     if (TTS.id() && !/^#\/(lernen|markiert|pruefung\/laeuft)/.test(h)) TTS.stop();
@@ -2188,6 +2389,9 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
     else if (parts[0] === "pruefung") { if (parts[1] === "laeuft") examRender(); else if (parts[1] === "ergebnis") examResult(); else examIntro(); }
     else if (parts[0] === "eigene") customPage();
     else if (parts[0] === "fokus") focusPage();
+    else if (parts[0] === "spick") spickPage();
+    else if (parts[0] === "muendlich") oralPage();
+    else if (parts[0] === "faelle") casePage();
     else if (parts[0] === "einstellungen") settingsPage();
     else if (parts[0] === "neu") updatesPage();
     else home();

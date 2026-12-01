@@ -2,6 +2,16 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.6", d: "2026-12-01", items: [
+      "Neu unter Lernen: Mündliche Prüfung üben – die KI ist dein Prüfer, stellt 5 Fragen (oft als Fall aus dem Dienst), du antwortest gesprochen oder getippt und bekommst Note, Hinweise und eine Musterantwort",
+      "Neu unter Lernen: Fallbeispiele – kurze Szenen aus dem Dienst, du entscheidest, die KI erklärt die Rechtslage mit Paragraf",
+      "Neu unter Lernen: Paragraphen-Spickzettel mit den wichtigsten Vorschriften (Notwehr, Notstand, Festnahme, Selbsthilfe, Hausrecht, Strafrecht, § 34a, Datenschutz, Grundgesetz) in einfachen Worten, mit Suche",
+      "Prüfungsreife: Die Prüfungsseite schätzt, wie viel Prozent du heute hättest, und zeigt, wo die meisten Punkte fehlen",
+      "Nach jeder Prüfungssimulation: Auswertung, wo du Punkte verloren hast, mit Knopf zum gezielten Üben",
+      "Ähnliche Fragen werden gebündelt: Varianten derselben Frage zählen gemeinsam und kommen nicht doppelt im selben Häppchen"
+    ]
+  },
+  {
     v: "4.5", d: "2026-12-01", items: [
       "Prüfung verlassen leicht gemacht: neuer Knopf „Pause“ neben der Uhr",
       "In der Pause: weitermachen, zur Startseite (später weitermachen) oder die Prüfung abbrechen – die Zeit läuft wie in der echten Prüfung weiter",
