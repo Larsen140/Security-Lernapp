@@ -2,6 +2,13 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.2", d: "2026-12-01", items: [
+      "Professioneller Look: Alle Emojis in Navigation, Kacheln, Knöpfen und Überschriften sind durch einheitliche Linien-Symbole ersetzt, auch die Symbole der 9 Sachgebiete",
+      "Ruhigere Effekte: Hintergrund, Leuchten und Schatten sind dezenter, die Knöpfe flacher, die Kopfzeile ruhig statt wechselnd",
+      "Funken, Lichtwelle, 3D-Übergänge und Farbwelten bleiben – nur eleganter"
+    ]
+  },
+  {
     v: "4.1", d: "2026-12-01", items: [
       "Die Flächen wackeln und kippen nicht mehr. Stattdessen gibt es Effekte, wenn du etwas tust",
       "Richtige Antwort: Funkenregen in 3D aus der Antwort heraus. Falsche Antwort: kurzer roter Funkenstoß",

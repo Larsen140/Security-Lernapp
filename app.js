@@ -67,6 +67,45 @@
 
   // ---------- Daten ----------
   const TOPICS = (window.SL_TOPICS || []).slice();
+  // Einheitliche Linien-Icons statt Emojis (wirken ruhiger und professioneller)
+  const ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    book: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M9 7h7"/>',
+    exam: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 13l2 2 4-4"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+    more: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    repeat: '<path d="M4 11a8 8 0 0 1 14-5.3L20 8"/><path d="M20 3v5h-5"/><path d="M20 13a8 8 0 0 1-14 5.3L4 16"/><path d="M4 21v-5h5"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    star: '<path d="M12 3l2.8 5.8 6.2.8-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.8z"/>',
+    spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    flame: '<path d="M12 3c.8 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.6.1 2 1 3.2 2.3 3.2-.2-3.3-.5-5.6.5-8.6z"/>',
+    cal: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+    speaker: '<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .6c0 1.7-2.5 2.1-2.5 3.7"/><path d="M12 17h.01"/>',
+    scales: '<path d="M12 4v16M6 20h12M5 8h14"/><path d="M7 8l-3 6a3 3 0 0 0 6 0z"/><path d="M17 8l-3 6a3 3 0 0 0 6 0z"/>',
+    building: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    para: '<path d="M15 4H9.5a3.5 3.5 0 0 0 0 7H11"/><path d="M11 4v16M15 4v16"/>',
+    siren: '<path d="M7 18v-5a5 5 0 0 1 10 0v5"/><path d="M5 18h14v3H5z"/><path d="M12 2.5v2M4 6l1.5 1.5M20 6l-1.5 1.5"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/>',
+    helmet: '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M2.5 16h19v3h-19z"/><path d="M12 8v3"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+    antenna: '<path d="M12 12v9M8.5 21h7"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="12" r="1.3"/>'
+,
+    stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+    save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+    upload: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    sync: '<path d="M4 11a8 8 0 0 1 14-5.3L20 8"/><path d="M20 3v5h-5"/><path d="M20 13a8 8 0 0 1-14 5.3L4 16"/><path d="M4 21v-5h5"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
+  };
+  const icon = (n, cls) => `<svg class="icn${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  const TICON = { rdoeso: "scales", gewo: "building", ds: "lock", bgb: "para", stgb: "siren", umw: "shield", dguv: "helmet", umm: "people", sit: "antenna" };
+  TOPICS.forEach(t => { if (TICON[t.id]) t.icon = icon(TICON[t.id]); });
   const ORDER = ["rdoeso", "gewo", "ds", "bgb", "stgb", "umw", "dguv", "umm", "sit"];
   TOPICS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   TOPICS.forEach(t => t.questions.forEach((q, i) => { q.id = t.id + "-" + i; q.topic = t.id; }));
@@ -325,13 +364,13 @@
       <button class="btn big" data-go="#/lernen/mix">▶ ${td < goal ? "Nächstes Häppchen" : "Bonus-Häppchen"}<small>10 Fragen, danach kurze Pause · ${c.rot ? "Fehler zuerst" : "neue zuerst"}</small></button>
       ${tipCard()}
       <div class="grid2">
-        <button class="tile" data-go="#/lernen/fehler"><span class="big">🔁</span><b>Fehler wiederholen</b><span class="muted">${wrong} ${wrong === 1 ? "Frage" : "Fragen"}</span></button>
-        <button class="tile" data-go="#/lernen/quick"><span class="big">⚡</span><b>Schnelltest</b><span class="muted">10 Zufallsfragen</span></button>
-        <button class="tile" data-go="#/markiert"><span class="big">⭐</span><b>Markierte Fragen</b><span class="muted">${flaggedCount()} ${flaggedCount() === 1 ? "Frage" : "Fragen"}</span></button>
-        <button class="tile" id="aihome"><span class="big">🤖</span><b>KI-Lernhelfer</b><span class="muted">Frag alles zum Stoff</span></button>
+        <button class="tile" data-go="#/lernen/fehler"><span class="big">${icon("repeat")}</span><b>Fehler wiederholen</b><span class="muted">${wrong} ${wrong === 1 ? "Frage" : "Fragen"}</span></button>
+        <button class="tile" data-go="#/lernen/quick"><span class="big">${icon("bolt")}</span><b>Schnelltest</b><span class="muted">10 Zufallsfragen</span></button>
+        <button class="tile" data-go="#/markiert"><span class="big">${icon("star")}</span><b>Markierte Fragen</b><span class="muted">${flaggedCount()} ${flaggedCount() === 1 ? "Frage" : "Fragen"}</span></button>
+        <button class="tile" id="aihome"><span class="big">${icon("spark")}</span><b>KI-Lernhelfer</b><span class="muted">Frag alles zum Stoff</span></button>
       </div>
-      <button class="card examcard focuscard" data-go="#/fokus"><span class="big">🎯</span><span class="einfo"><b>Fokus-Runde</b><span class="muted">${(S.settings.focus || {}).min || 25} Min. konzentriert lernen, danach Pause</span></span><span class="chev">›</span></button>
-      <button class="card examcard" data-go="#/pruefung"><span class="big">📝</span><span class="einfo"><b>Prüfung simulieren</b><span class="muted">${examSize()} Fragen · 120 Min.${lastExam ? ` · zuletzt <b class="${lastExam.pass ? "pass" : "fail"}">${lastExam.pct} %</b>` : ""}</span></span><span class="chev">›</span></button>
+      <button class="card examcard focuscard" data-go="#/fokus"><span class="big">${icon("target")}</span><span class="einfo"><b>Fokus-Runde</b><span class="muted">${(S.settings.focus || {}).min || 25} Min. konzentriert lernen, danach Pause</span></span><span class="chev">›</span></button>
+      <button class="card examcard" data-go="#/pruefung"><span class="big">${icon("exam")}</span><span class="einfo"><b>Prüfung simulieren</b><span class="muted">${examSize()} Fragen · 120 Min.${lastExam ? ` · zuletzt <b class="${lastExam.pass ? "pass" : "fail"}">${lastExam.pct} %</b>` : ""}</span></span><span class="chev">›</span></button>
       ${syncLine()}
       ${VERSION ? `<button class="version" data-go="#/neu">Version ${esc(VERSION)} · Stand ${fmtDate(UPDATES[0].d)} · Was ist neu?</button>` : ""}`;
     $("#app").innerHTML = html; foot("");
@@ -362,7 +401,7 @@
     if (!best || best.gap < 0.5) return "";
     const pct = Math.round(best.m * 100), t = best.t;
     const why = best.c.rot ? best.c.rot + (best.c.rot === 1 ? " Fehler" : " Fehler") + " offen" : pct ? "erst " + pct + " % sicher" : "noch nicht angefangen";
-    return `<button class="tipcard" data-go="#/lernen/t-${t.id}"><span class="tico">${t.icon}</span><span class="tinf"><small>💡 Heute am meisten wert</small><b>${esc(t.short)} üben</b><span>${t.examCount} Fragen in der Prüfung · ${why}</span></span><span class="chev">›</span></button>`;
+    return `<button class="tipcard" data-go="#/lernen/t-${t.id}"><span class="tico">${t.icon}</span><span class="tinf"><small>${icon("bulb")} Heute am meisten wert</small><b>${esc(t.short)} üben</b><span>${t.examCount} Fragen in der Prüfung · ${why}</span></span><span class="chev">›</span></button>`;
   }
   // „Heute“: Ring mit Tagesziel, Lernserie und Tage bis zur Prüfung in einer Karte
   function todayCard(st, td, goal, gpct, c) {
@@ -370,12 +409,12 @@
     const d = S.settings.examDate, left = daysLeft(), isDay = d && left === null && d === dayKey();
     const open = S.settings.plan === 2 ? c.total - c.gruen : c.neu + c.rot;
     const exam = isDay ? `<span class="tchip hot">🍀 Heute ist Prüfung – viel Erfolg!</span>`
-      : left ? `<span class="tchip ${left <= 3 ? "hot" : ""}">📅 noch <b>${left}</b> ${left === 1 ? "Tag" : "Tage"}</span>` : "";
+      : left ? `<span class="tchip ${left <= 3 ? "hot" : ""}">${icon("cal")} noch <b>${left}</b> ${left === 1 ? "Tag" : "Tage"}</span>` : "";
     return `<div class="card todaycard ${done ? "done" : ""}">
       <div class="gring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="${R}"/><circle class="val" id="gval" cx="36" cy="36" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg>
         <div class="gin">${done ? "✅" : `<b>${td}</b><small>/${goal}</small>`}</div></div>
       <div class="tinfo"><b>${done ? "Tagesziel geschafft!" : "Häppchen " + bite().now + " von " + bite().of}</b>
-        <div class="tchips"><span class="tchip ${st ? "fire" : ""}">🔥 <b>${st}</b> ${st === 1 ? "Tag" : "Tage"} in Folge</span>${exam}</div>
+        <div class="tchips"><span class="tchip ${st ? "fire" : ""}">${icon("flame")} <b>${st}</b> ${st === 1 ? "Tag" : "Tage"} in Folge</span>${exam}</div>
         ${left && open ? `<span class="muted">${left > buffer() ? `${S.settings.plan === 2 ? "Alles sicher" : "Jede Frage 1× richtig"} bis ${fmtDate(doneBy())}, danach ${buffer()} Tage Wiederholung · ` : "Endspurt: wiederholen und Prüfung üben · "}${open} Fragen noch offen</span>` : left ? `<span class="muted">Alle Fragen sitzen – jetzt nur noch wiederholen 💪</span>` : ""}</div></div>`;
   }
   // Prüfungstermin: Tage bis zur Prüfung und wie viele Fragen pro Tag dafür nötig sind
@@ -524,7 +563,7 @@
       try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "de-DE"; speechSynthesis.speak(u); } catch (e) {}
     }
     if (has) ["pointerdown", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlock, { once: true, passive: true }));
-    function mark(loading) { document.querySelectorAll("[data-speak]").forEach(b => { const on = b.dataset.speak === busyId; b.classList.toggle("on", on); b.innerHTML = on ? (loading ? '⏳<span class="sl"> lädt …</span>' : '⏹<span class="sl"> Stopp</span>') : '🔊<span class="sl"> Vorlesen</span>'; b.setAttribute("aria-label", on ? "Vorlesen stoppen" : "Vorlesen"); }); }
+    function mark(loading) { document.querySelectorAll("[data-speak]").forEach(b => { const on = b.dataset.speak === busyId; b.classList.toggle("on", on); b.innerHTML = on ? (loading ? icon("clock") + '<span class="sl"> lädt …</span>' : icon("stop") + '<span class="sl"> Stopp</span>') : icon("speaker") + '<span class="sl"> Vorlesen</span>'; b.setAttribute("aria-label", on ? "Vorlesen stoppen" : "Vorlesen"); }); }
     // ---- Natürliche Stimme über Google Gemini (mit dem KI-Schlüssel) ----
     let actx = null, src = null, lastWho = "";
     const cache = new Map();
@@ -716,7 +755,7 @@
     const ok = isRight(q, sel), right = order.map((ai, k) => q.c.includes(ai) ? String.fromCharCode(65 + k) + ": " + q.a[ai] : null).filter(Boolean);
     return [(ok ? "Richtig!" : sel.length ? "Leider falsch." : "") + " " + (right.length === 1 ? "Richtig ist " : "Richtig sind ") + right.join(", und ") + ".", q.e || q.ke || ""];
   }
-  const speakBtn = id => TTS.has ? `<button class="flagbtn speakbtn" id="speak" aria-label="Vorlesen">🔊<span class="sl"> Vorlesen</span></button>` : "";
+  const speakBtn = id => TTS.has ? `<button class="flagbtn speakbtn" id="speak" aria-label="Vorlesen">${icon("speaker")}<span class="sl"> Vorlesen</span></button>` : "";
   function bindSpeak(id, parts) {
     const b = $("#speak"); if (!b) return;
     b.dataset.speak = id; TTS.mark();
@@ -724,10 +763,10 @@
   }
 
   function ttsCard() {
-    if (!TTS.has) return `<div class="card"><h2>🔊 Vorlesen</h2><p class="muted">Dieser Browser kann leider nicht vorlesen. In Chrome, Edge und Safari geht es.</p></div>`;
+    if (!TTS.has) return `<div class="card"><h2>${icon("speaker")} Vorlesen</h2><p class="muted">Dieser Browser kann leider nicht vorlesen. In Chrome, Edge und Safari geht es.</p></div>`;
     const c = TTS.conf(), vs = TTS.voices();
-    return `<div class="card" id="ttscard"><h2>🔊 Vorlesen</h2>
-      <p class="muted">Mit 🔊 bei jeder Frage liest die App Frage und Antworten vor, nach dem Prüfen auch die Lösung mit Erklärung. Am PC geht es auch mit der Taste V.</p>
+    return `<div class="card" id="ttscard"><h2>${icon("speaker")} Vorlesen</h2>
+      <p class="muted">Mit dem Lautsprecher-Knopf bei jeder Frage liest die App Frage und Antworten vor, nach dem Prüfen auch die Lösung mit Erklärung. Am PC geht es auch mit der Taste V.</p>
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="ttsauto" style="width:22px;height:22px;margin:0" ${c.auto ? "checked" : ""}> Jede Frage automatisch vorlesen</label>
       <label>Tempo${TTS.useGemini() ? " (nur für die Gerätestimme)" : ""}</label><select id="ttsrate">${[[0.8, "Langsam"], [1, "Normal"], [1.15, "Etwas schneller"], [1.3, "Schnell"]].map(([v, n]) => `<option value="${v}" ${+c.rate === v ? "selected" : ""}>${n}</option>`).join("")}</select>
       <label>Stimme</label><select id="ttsvoice">
@@ -768,8 +807,8 @@
       : `<div class="progress"><div style="width:${s.hist.length / s.list.length * 100}%"></div></div>`;
     let html = `${seg}
       <div class="qhead"><span><span class="qn">Frage <b>${s.i + 1}</b>/${s.list.length}</span><span class="pill">${t ? t.short : ""}</span>${q.own ? '<span class="pill">eigene</span>' : ""}${s.again && s.again[s.i] ? '<span class="pill again">🔁 nochmal</span>' : ""}</span>
-      <span>${speakBtn("l")} <button class="flagbtn" id="aiq">🤖 KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">⭐ ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
-      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
+      <span>${speakBtn("l")} <button class="flagbtn" id="aiq">${icon("spark")} KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">${icon("star")} ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
+      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
     s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
@@ -789,7 +828,7 @@
       const sub = idk || guessed ? "Lies dir die Erklärung durch, die Frage kommt gleich wieder" : ok && s.combo >= 3 ? s.combo + " in Folge 🔥" : !ok ? "Richtig ist " + (q.c.length === 1 ? "die grün markierte Antwort" : "grün markiert") : "";
       const why = q.e || q.ke;
       html += `<div class="expl ${ok ? "ok" : idk || guessed ? "idk" : "bad"}"><div class="vhead"><span class="vico">${ok ? "✓" : idk || guessed ? "?" : "✗"}</span><b>${head}</b>${sub ? `<span class="vsub">${sub}</span>` : ""}</div>
-        ${why ? `<div class="why"><b>💡 Warum?</b><p>${abx(why, sn)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>💡 Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">💡 Warum ist das so? KI fragen</button>`}
+        ${why ? `<div class="why"><b>${icon("bulb")} Warum?</b><p>${abx(why, sn)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>${icon("bulb")} Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">💡 Warum ist das so? KI fragen</button>`}
         ${q.p ? `<span class="para">📌 ${abx(q.p, sn)}</span>` : ""}
         ${isRight(q, s.sel) && !idk && !guessed ? `<button class="guessbtn" id="guess">🎲 War nur geraten</button>` : ""}</div>`;
     }
@@ -819,7 +858,7 @@
       const a = +b.dataset.a; const i = s.sel.indexOf(a);
       if (i >= 0) s.sel.splice(i, 1); else s.sel.push(a); SFX.tap(); renderQ();
     });
-    if (!s.checked) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">🤷 Weiß nicht</button><button class="btn" id="check" ${s.sel.length ? "" : "disabled"}>Antwort prüfen</button>`);
+    if (!s.checked) foot(`<button class="btn sec idk" id="idk" title="Nicht raten – Lösung ansehen, die Frage kommt wieder">${icon("help")} Weiß nicht</button><button class="btn" id="check" ${s.sel.length ? "" : "disabled"}>Antwort prüfen</button>`);
     else foot(`<button class="btn" id="next">${s.i + 1 < s.list.length || s.focus ? "Nächste Frage ▶" : "Auswertung ▶"}</button>`);
     if (s.focus) focusPill();
     // „Weiß nicht“ zählt wie falsch: Lösung sofort sehen statt raten, die Frage kommt in der Runde nochmal
@@ -864,8 +903,8 @@
     }).catch(err => {
       delete whyJobs[q.id];
       const e = el(); if (!e) return; e.classList.remove("load");
-      e.innerHTML = `<b>💡 Warum?</b><p class="muted">Die KI ist gerade nicht erreichbar (${esc(err.message || "Fehler")}).</p><button class="whybtn" id="whyretry">Nochmal versuchen</button>`;
-      $("#whyretry").onclick = () => { e.classList.add("load"); e.innerHTML = "<b>💡 Warum?</b><p>Die KI erklärt es dir kurz …</p>"; explainWhy(q, sel, order); };
+      e.innerHTML = `<b>${icon("bulb")} Warum?</b><p class="muted">Die KI ist gerade nicht erreichbar (${esc(err.message || "Fehler")}).</p><button class="whybtn" id="whyretry">Nochmal versuchen</button>`;
+      $("#whyretry").onclick = () => { e.classList.add("load"); e.innerHTML = "<b>" + icon("bulb") + " Warum?</b><p>Die KI erklärt es dir kurz …</p>"; explainWhy(q, sel, order); };
     });
   }
   // Abkürzungen beim ersten Vorkommen auf einer Frage in Klammern ausschreiben, z. B. „StGB (Strafgesetzbuch)“.
@@ -1136,7 +1175,7 @@
     setHeader("Prüfungssimulation", null);
     const hist = S.exams.slice(-5).reverse();
     const run = exam && !exam.done ? exam : null;
-    $("#app").innerHTML = `${run ? `<div class="card runcard"><h2>⏱ Prüfung läuft</h2><p>Frage ${run.i + 1} von ${run.list.length}, ${run.ans.filter(a => a.length).length} beantwortet, noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Minuten.</p>
+    $("#app").innerHTML = `${run ? `<div class="card runcard"><h2>${icon("clock")} Prüfung läuft</h2><p>Frage ${run.i + 1} von ${run.list.length}, ${run.ans.filter(a => a.length).length} beantwortet, noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Minuten.</p>
       <button class="btn" data-go="#/pruefung/laeuft">Prüfung fortsetzen ▶</button><button class="btn ghost" id="dropExam">Verwerfen und neu starten</button></div>` : ""}
       <div class="examhero"><h2>Wie in der IHK-Prüfung</h2>
         <div class="efacts"><div><b>${examSize()}</b>Fragen</div><div><b>120</b>Minuten</div><div><b>50 %</b>zum Bestehen</div></div></div>
@@ -1170,7 +1209,7 @@
     const e = exam, q = e.list[e.i];
     setHeader("Prüfung", () => { clearTimer(); go("#/pruefung"); }); // Prüfung läuft weiter und kann fortgesetzt werden
     let html = `<div class="qhead"><span>Frage ${e.i + 1} / ${e.list.length} · <span class="pill">${topicById(q.topic).short}</span></span><span>${speakBtn("e")} <span class="timer" id="timer"></span></span></div>
-      <div class="card"><div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${e.ans[e.i].length} gewählt` : "Eine oder mehrere Antworten sind richtig."}</div>`;
+      <div class="card"><div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">${countText(q)}</span> · ${e.ans[e.i].length} gewählt` : "Eine oder mehrere Antworten sind richtig."}</div>`;
     e.order[e.i].forEach((ai, k) => {
       const sel = e.ans[e.i].includes(ai);
       html += `<button class="ans ${sel ? "sel" : ""}" data-a="${ai}" aria-label="Antwort ${String.fromCharCode(65 + k)}"><span class="box">${sel ? "✓" : String.fromCharCode(65 + k)}</span><span>${abx(q.a[ai], sn)}</span></button>`;
@@ -1238,7 +1277,7 @@
   }
   function showReview(i) {
     const e = exam, q = e.list[i], sel = e.ans[i], sn = {};
-    let h = `<div class="card"><div class="qhead"><span>Frage ${i + 1} · ${topicById(q.topic).short} · ${countText(q)}</span><button class="flagbtn" id="aiq">🤖 KI-Hilfe</button></div><div class="qtext">${abx(q.q, sn)}</div>`;
+    let h = `<div class="card"><div class="qhead"><span>Frage ${i + 1} · ${topicById(q.topic).short} · ${countText(q)}</span><button class="flagbtn" id="aiq">${icon("spark")} KI-Hilfe</button></div><div class="qtext">${abx(q.q, sn)}</div>`;
     e.order[i].forEach((ai, k) => {
       const good = q.c.includes(ai), s = sel.includes(ai);
       const cls = good && s ? "ok sel" : good ? "ok miss" : s ? "bad" : "";
@@ -1725,7 +1764,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
   function customPage() {
     clearTimer();
     setHeader("Eigene Fragen", null);
-    let h = `<div class="card"><h2>📥 Fragen importieren</h2>
+    let h = `<div class="card"><h2>${icon("upload")} Fragen importieren</h2>
       <p class="muted">Füge eine Liste ein: „1. Frage“, darunter „A) Antwort“, richtige Antworten mit ✅ markiert. Die Fragen bleiben nur auf diesem Gerät, kommen ins Backup und werden nicht veröffentlicht.</p>
       <label class="btn sec" style="cursor:pointer">📄 PDF- oder Textdatei wählen<input type="file" id="impfile" accept=".pdf,.txt,application/pdf,text/plain" style="display:none"></label>
       <p class="muted" id="impfilestat" style="margin-top:-4px"></p>
@@ -1741,7 +1780,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <label>Paragraph (optional)</label><input id="cp" placeholder="z. B. § 32 StGB">
       <button class="btn" id="csave">Frage speichern</button></details>`;
     if (S.custom.length) {
-      h += `<div class="card"><h2>📋 Deine Fragen (${S.custom.length})</h2>
+      h += `<div class="card"><h2>${icon("list")} Deine Fragen (${S.custom.length})</h2>
         <input type="search" id="osearch" placeholder="Fragen durchsuchen …" value="${esc(ownView.q)}">
         <select id="otopic"><option value="">Alle Sachgebiete</option>${TOPICS.map(t => `<option value="${t.id}" ${ownView.t === t.id ? "selected" : ""}>${esc(t.name)} (${S.custom.filter(c => c.topic === t.id).length})</option>`).join("")}</select>
         <div id="olist"></div>
@@ -1825,7 +1864,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
   function settingsPage() {
     setHeader("Einstellungen", null);
     const conf = aiConf();
-    $("#app").innerHTML = `<div class="card"><h2>🎯 Lernen</h2>
+    $("#app").innerHTML = `<div class="card"><h2>${icon("target")} Lernen</h2>
       <label>📅 Mein Prüfungstermin</label><input type="date" id="exdate" value="${esc(S.settings.examDate || "")}" min="${dayKey()}">
       <label>Plan bis zum Puffer</label><select id="plan"><option value="1" ${S.settings.plan !== 2 ? "selected" : ""}>Jede Frage 1× richtig (danach wiederholen)</option><option value="2" ${S.settings.plan === 2 ? "selected" : ""}>Jede Frage 2× richtig (gründlich, viel mehr)</option></select>
       <label>Fertig sein</label><select id="buffer">${[0, 1, 2, 3, 4, 5, 7].map(n => `<option value="${n}" ${buffer() === n ? "selected" : ""}>${n ? n + (n === 1 ? " Tag" : " Tage") + " vor der Prüfung" : "bis zum Tag vor der Prüfung"}</option>`).join("")}</select>
@@ -1833,15 +1872,15 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="sound" style="width:22px;height:22px;margin:0" ${S.settings.sound !== false ? "checked" : ""}> Töne bei richtigen und falschen Antworten</label>
       <p class="muted">Die Töne sind leise und laufen über die Medienlautstärke deines Handys.</p>
 </div>
-      <div class="card"><h2>🔢 Anzeige</h2>
+      <div class="card"><h2>${icon("more")} Anzeige</h2>
       <label>Design</label><select id="look"><option value="hyper" ${isHyper() ? "selected" : ""}>Hyper – bunt, 3D und Bewegung</option><option value="klassisch" ${isHyper() ? "" : "selected"}>Klassisch – ruhig, Nachtblau und Gelb</option></select>
       ${isHyper() ? `<label>Farben</label><div class="huepick">${HUES.map(([id, n, c]) => `<button type="button" data-hue="${id}" class="${(S.settings.hue || "neon") === id ? "on" : ""}" aria-pressed="${(S.settings.hue || "neon") === id}"><i style="background:linear-gradient(120deg,${c})"></i>${n}</button>`).join("")}</div>` : ""}
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="showc" style="width:22px;height:22px;margin:0" ${S.settings.showCount ? "checked" : ""}> Anzahl der richtigen Antworten bei jeder Frage anzeigen</label>
       <p class="muted">In der echten IHK-Prüfung wird das nicht angezeigt. Schalte es zum Üben ein und für eine realistische Prüfung aus.</p></div>
-      <div class="card"><h2>📚 Fragen</h2>
+      <div class="card"><h2>${icon("book")} Fragen</h2>
       <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="onlyown" style="width:22px;height:22px;margin:0" ${onlyOwn() ? "checked" : ""} ${S.custom.length ? "" : "disabled"}> Nur meine eigenen Fragen verwenden (${S.custom.length})</label>
       <p class="muted">${S.custom.length ? "Ist das an, nutzen Lernen, Fehler wiederholen und Prüfung nur deine eigenen und importierten Fragen. Die eingebauten Fragen und dein Lernstand dazu bleiben erhalten und sind wieder da, wenn du das ausschaltest." : "Du hast noch keine eigenen Fragen. Importiere sie unter „Eigene Fragen“."}</p></div>
-      <div class="card"><h2>🤖 KI-Lernhelfer</h2>
+      <div class="card"><h2>${icon("spark")} KI-Lernhelfer</h2>
       <p class="muted"><b>Ohne Einrichtung:</b> Der Knopf „KI-Hilfe“ kopiert die Frage und öffnet Google Gemini (gemini.google.com, kostenloses Google-Konto genügt).<br>
       <b>Mit eigenem Schlüssel:</b> Chat direkt in der App. Es funktioniert nur ein <b>Google-Gemini-Schlüssel, der mit „AQ.“ beginnt</b> (kostenlos erhältlich auf <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>). Der Schlüssel bleibt nur auf diesem Gerät und ist nicht im Backup.</p>
       ${conf.key ? `<p>✅ Eingerichtet · Google Gemini · Modell: <b>${esc((conf.model || "").replace(/^models\//, ""))}</b></p><label>Antworten</label><select id="aispeed"><option value="schnell" ${conf.speed !== "gruendlich" ? "selected" : ""}>⚡ Schnell (Flash-Lite, kurz)</option><option value="gruendlich" ${conf.speed === "gruendlich" ? "selected" : ""}>🧠 Gründlich (Flash, etwas langsamer)</option></select>
@@ -1849,11 +1888,11 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
         : `<input type="password" id="aikey" placeholder="Gemini-Schlüssel (AQ.…)" autocomplete="off"><button class="btn sec" id="aisave">Speichern & testen</button>`}</div>
       ${ttsCard()}
       ${syncCard()}
-      <div class="card"><h2>💾 Backup</h2><p class="muted">Ohne Geräte-Abgleich liegt dein Fortschritt nur auf diesem Gerät. Mit einem Backup kannst du ihn zusätzlich als Datei sichern.</p>
+      <div class="card"><h2>${icon("save")} Backup</h2><p class="muted">Ohne Geräte-Abgleich liegt dein Fortschritt nur auf diesem Gerät. Mit einem Backup kannst du ihn zusätzlich als Datei sichern.</p>
       <button class="btn sec" id="exp">Backup sichern</button>
       <label class="btn sec" style="display:block">Backup laden<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
-      <div class="card"><h2>📲 Als App installieren</h2><p class="muted"><b>iPhone (Safari):</b> Teilen-Symbol → „Zum Home-Bildschirm“.<br><b>Android (Chrome):</b> Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.<br><b>PC (Chrome oder Edge):</b> In der Adresszeile rechts auf das Symbol „App installieren“ ⊕ klicken. Die App öffnet sich dann in einem eigenen Fenster.<br>Danach funktioniert die App auch offline.</p></div>
-      <div class="card"><h2>🗑 Zurücksetzen</h2><button class="btn danger" id="reset">Lernfortschritt löschen</button><p class="muted">Eigene Fragen bleiben erhalten.</p></div>
+      <div class="card"><h2>${icon("phone")} Als App installieren</h2><p class="muted"><b>iPhone (Safari):</b> Teilen-Symbol → „Zum Home-Bildschirm“.<br><b>Android (Chrome):</b> Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.<br><b>PC (Chrome oder Edge):</b> In der Adresszeile rechts auf das Symbol „App installieren“ ⊕ klicken. Die App öffnet sich dann in einem eigenen Fenster.<br>Danach funktioniert die App auch offline.</p></div>
+      <div class="card"><h2>${icon("trash")} Zurücksetzen</h2><button class="btn danger" id="reset">Lernfortschritt löschen</button><p class="muted">Eigene Fragen bleiben erhalten.</p></div>
       <button class="btn ghost" data-go="#/neu">🆕 Was ist neu?</button>
       <div class="card"><p class="muted">Security LernApp · <a href="#/neu">Version ${esc(VERSION)}</a> · ${allQuestions().length} Fragen. Die Fragen sind selbst formuliert auf Grundlage der Gesetze (GG, GewO, BewachV, DSGVO, BDSG, BGB, StGB, StPO, WaffG, DGUV). Ohne Gewähr: Im Zweifel gilt der aktuelle Gesetzestext.</p></div>`;
     foot("");
@@ -2060,7 +2099,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
   }
   function syncCard() {
     const c = syncConf();
-    if (!c.token) return `<div class="card" id="synccard"><h2>🔄 PC und Handy verbinden</h2>
+    if (!c.token) return `<div class="card" id="synccard"><h2>${icon("sync")} PC und Handy verbinden</h2>
       <p class="muted">Damit PC und Handy denselben Lernstand, dieselben eigenen Fragen und Prüfungen haben, speichert die App deine Daten in einem <b>privaten Speicher in deinem GitHub-Konto</b> (ein geheimes „Gist“). Das richtest du einmal pro Gerät ein:</p>
       <ol class="steps"><li>Auf <a href="https://github.com/settings/tokens/new?scopes=gist&description=Security%20LernApp" target="_blank" rel="noopener">github.com/settings/tokens/new</a> anmelden (der Link setzt schon das richtige Häkchen „gist“).</li>
       <li>Bei „Expiration“ am besten <b>No expiration</b> wählen, sonst musst du später einen neuen Schlüssel machen.</li>
@@ -2068,7 +2107,7 @@ Antworte ohne Einleitung und halte dich kurz: meist 3 bis 6 Sätze oder bis zu 5
       <li>Hier einfügen und auf „Verbinden“ tippen. Auf dem zweiten Gerät denselben Schlüssel eingeben.</li></ol>
       <input type="password" id="synctok" placeholder="GitHub-Schlüssel (ghp_…)" autocomplete="off"><button class="btn sec" id="syncgo">Verbinden</button>
       <p class="muted">Der Schlüssel darf nur auf Gists zugreifen, bleibt nur auf diesem Gerät und ist nicht im Backup. Dein KI-Schlüssel wird nie übertragen. Schon vorhandene Daten auf beiden Geräten werden zusammengeführt, es geht nichts verloren.</p></div>`;
-    return `<div class="card" id="synccard"><h2>🔄 PC und Handy verbunden</h2>
+    return `<div class="card" id="synccard"><h2>${icon("sync")} PC und Handy verbunden</h2>
       <p>✅ GitHub-Konto <b>${esc(c.user || "")}</b></p><p class="muted" id="syncstate"></p>
       <p class="muted">Lernstand, eigene Fragen, Markierungen, Prüfungsergebnisse und Einstellungen werden automatisch abgeglichen: beim Öffnen, kurz nach jeder Antwort und alle 30 Sekunden. Eine laufende Prüfung bleibt auf dem Gerät, auf dem du sie angefangen hast.</p>
       <button class="btn sec" id="syncnow">Jetzt abgleichen</button><button class="btn danger" id="syncoff">Auf diesem Gerät trennen</button></div>`;
