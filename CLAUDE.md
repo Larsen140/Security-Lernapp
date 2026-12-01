@@ -81,6 +81,9 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 ## Konzentration (ab 3.6)
 - Weiterlernen = Häppchen zu 10 (`BITE`), danach `biteDone()` mit Pause. „Erst überlegen“ (Antworten verdecken) hat der Nutzer abgelehnt – nicht wieder einbauen. Tagesziel-Plan `S.settings.plan` (1 = Standard, 2 = gründlich).
 
+## Abkürzungen (ab 3.8)
+- Nutzerwunsch: Abkürzungen in Klammern erklären. Wörterbuch `ABBR` in `app.js` erweitern, Anzeige über `abx(text, sn)`; nie in die gespeicherten Fragen schreiben.
+
 ## Aufräumen der Importe (ab 3.5)
 - `tidyCustom()` läuft bei jedem Start (idempotent): Seitenreste weg, exakte Doppelte zusammenführen. Widersprüche und Varianten bleiben. Stand Nutzer 26.11.2026: 946 importierte Fragen, nur eigene Fragen aktiv.
 

@@ -2,6 +2,13 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "3.8", d: "2026-12-01", items: [
+      "Abkürzungen werden jetzt in Klammern erklärt, z. B. „StGB (Strafgesetzbuch)“, „SMA (Sicherheitsmitarbeiter)“ oder „i. V. m. (in Verbindung mit)“",
+      "Pro Frage nur beim ersten Vorkommen, damit es übersichtlich bleibt. Steht die Erklärung schon da, wird sie nicht doppelt angezeigt",
+      "Gilt beim Lernen, in der Prüfung und in der Auswertung. Über 50 Abkürzungen aus Recht, Datenschutz, Arbeitsschutz und Sicherheitstechnik"
+    ]
+  },
+  {
     v: "3.7", d: "2026-11-30", items: [
       "„Erst überlegen“ ist wieder raus: Die Antworten stehen wie früher sofort unter der Frage"
     ]

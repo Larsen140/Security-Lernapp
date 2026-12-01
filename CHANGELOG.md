@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 3.7 vom 30.11.2026
+- **Version:** 3.8 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,10 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 3.8 – 01.12.2026
+- Abkürzungen ausschreiben: Wörterbuch `ABBR` und `abx(text, seen)` in `app.js`, nur zur Anzeige (Daten bleiben unverändert). Pro Frage einmal (`sn` in `renderQ`, `examRender`, `showReview`), nicht wenn die Langform schon in der Nähe steht. Liste aus den Fragen des Nutzers ermittelt (StGB 331×, BGB 277×, Abs. 139×, DGUV 122× …)
+
 
 ### 3.7 – 30.11.2026
 - „Erst überlegen“ auf Wunsch des Nutzers komplett entfernt (Abdeckung, `#reveal`, Einstellung `think`, Stile). Häppchen, Plan und Ablenkungshilfen bleiben

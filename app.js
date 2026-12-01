@@ -708,6 +708,7 @@
   }
   function prepOrder(q) { return shuffle(q.a.map((_, i) => i)); }
   function renderQ() {
+    const sn = {}; // Abkürzungen, die auf dieser Frage schon ausgeschrieben sind
     const s = session, q = s.list[s.i];
     if (!s.order) s.order = prepOrder(q);
     setHeader(s.title, s.back);
@@ -719,7 +720,7 @@
     let html = `${seg}
       <div class="qhead"><span><span class="qn">Frage <b>${s.i + 1}</b>/${s.list.length}</span><span class="pill">${t ? t.short : ""}</span>${q.own ? '<span class="pill">eigene</span>' : ""}${s.again && s.again[s.i] ? '<span class="pill again">🔁 nochmal</span>' : ""}</span>
       <span>${speakBtn("l")} <button class="flagbtn" id="aiq">🤖 KI-Hilfe</button> <button class="flagbtn ${S.flags[q.id] ? "on" : ""}" id="flag">⭐ ${S.flags[q.id] ? "markiert" : "merken"}</button></span></div>
-      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${esc(q.q)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
+      <div class="card qcard">${s.combo >= 2 ? `<span class="combo${s.just ? " pop" : ""}">🔥 ${s.combo}</span>` : ""}<div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${s.sel.length} gewählt` : "Wähle alle richtigen Antworten aus (eine oder mehrere)."}</div>`;
     const just = s.just; s.just = false;
     s.order.forEach((ai, k) => {
       let cls = s.sel.includes(ai) ? "sel" : "";
@@ -730,7 +731,7 @@
       const L = String.fromCharCode(65 + k);
       const mark = s.checked ? (q.c.includes(ai) ? "✓" : (s.sel.includes(ai) ? "✗" : L)) : (s.sel.includes(ai) ? "✓" : L);
       if (just && (s.sel.includes(ai) || q.c.includes(ai))) cls += " just";
-      html += `<button class="ans ${cls}" data-a="${ai}" ${s.checked ? "disabled" : ""} style="--k:${k}" aria-label="Antwort ${L}"><span class="box">${mark}</span><span>${esc(q.a[ai])}</span></button>`;
+      html += `<button class="ans ${cls}" data-a="${ai}" ${s.checked ? "disabled" : ""} style="--k:${k}" aria-label="Antwort ${L}"><span class="box">${mark}</span><span>${abx(q.a[ai], sn)}</span></button>`;
     });
     if (s.checked) {
       const idk = s.idk === s.i, guessed = s.guessed && s.guessed[s.i], ok = !idk && !guessed && isRight(q, s.sel);
@@ -739,8 +740,8 @@
       const sub = idk || guessed ? "Lies dir die Erklärung durch, die Frage kommt gleich wieder" : ok && s.combo >= 3 ? s.combo + " in Folge 🔥" : !ok ? "Richtig ist " + (q.c.length === 1 ? "die grün markierte Antwort" : "grün markiert") : "";
       const why = q.e || q.ke;
       html += `<div class="expl ${ok ? "ok" : idk || guessed ? "idk" : "bad"}"><div class="vhead"><span class="vico">${ok ? "✓" : idk || guessed ? "?" : "✗"}</span><b>${head}</b>${sub ? `<span class="vsub">${sub}</span>` : ""}</div>
-        ${why ? `<div class="why"><b>💡 Warum?</b><p>${esc(why)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>💡 Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">💡 Warum ist das so? KI fragen</button>`}
-        ${q.p ? `<span class="para">📌 ${esc(q.p)}</span>` : ""}
+        ${why ? `<div class="why"><b>💡 Warum?</b><p>${abx(why, sn)}</p></div>` : aiConf().key ? `<div class="why load" id="why"><b>💡 Warum?</b><p>Die KI erklärt es dir kurz …</p></div>` : `<button class="whybtn" id="whyai">💡 Warum ist das so? KI fragen</button>`}
+        ${q.p ? `<span class="para">📌 ${abx(q.p, sn)}</span>` : ""}
         ${isRight(q, s.sel) && !idk && !guessed ? `<button class="guessbtn" id="guess">🎲 War nur geraten</button>` : ""}</div>`;
     }
     html += `</div>`;
@@ -814,6 +815,34 @@
       const e = el(); if (!e) return; e.classList.remove("load");
       e.innerHTML = `<b>💡 Warum?</b><p class="muted">Die KI ist gerade nicht erreichbar (${esc(err.message || "Fehler")}).</p><button class="whybtn" id="whyretry">Nochmal versuchen</button>`;
       $("#whyretry").onclick = () => { e.classList.add("load"); e.innerHTML = "<b>💡 Warum?</b><p>Die KI erklärt es dir kurz …</p>"; explainWhy(q, sel, order); };
+    });
+  }
+  // Abkürzungen beim ersten Vorkommen auf einer Frage in Klammern ausschreiben, z. B. „StGB (Strafgesetzbuch)“.
+  // Nur zur Anzeige – die gespeicherten Fragen bleiben unverändert.
+  const ABBR = {
+    StGB: "Strafgesetzbuch", StPO: "Strafprozessordnung", BGB: "Bürgerliches Gesetzbuch", GG: "Grundgesetz", GewO: "Gewerbeordnung",
+    BewachV: "Bewachungsverordnung", WaffG: "Waffengesetz", AWaffV: "Allgemeine Waffengesetz-Verordnung", WBK: "Waffenbesitzkarte",
+    DSGVO: "Datenschutz-Grundverordnung", "DS-GVO": "Datenschutz-Grundverordnung", BDSG: "Bundesdatenschutzgesetz", DSFA: "Datenschutz-Folgenabschätzung",
+    DGUV: "Deutsche Gesetzliche Unfallversicherung", UVV: "Unfallverhütungsvorschrift", VBG: "Verwaltungs-Berufsgenossenschaft", PSA: "persönliche Schutzausrüstung",
+    ArbSchG: "Arbeitsschutzgesetz", ASR: "Technische Regeln für Arbeitsstätten", OWiG: "Ordnungswidrigkeitengesetz", JGG: "Jugendgerichtsgesetz", BtMG: "Betäubungsmittelgesetz",
+    HGB: "Handelsgesetzbuch", ZPO: "Zivilprozessordnung", SGB: "Sozialgesetzbuch", AGG: "Allgemeines Gleichbehandlungsgesetz", KUG: "Kunsturhebergesetz",
+    PAuswG: "Personalausweisgesetz", LuftSiG: "Luftsicherheitsgesetz", GmbHG: "GmbH-Gesetz", AktG: "Aktiengesetz", GmbH: "Gesellschaft mit beschränkter Haftung",
+    IHK: "Industrie- und Handelskammer", SMA: "Sicherheitsmitarbeiter", BKA: "Bundeskriminalamt", PTB: "Physikalisch-Technische Bundesanstalt",
+    EMA: "Einbruchmeldeanlage", ÜMA: "Überfallmeldeanlage", BMA: "Brandmeldeanlage", GMA: "Gefahrenmeldeanlage", NSL: "Notruf- und Service-Leitstelle",
+    RWA: "Rauch- und Wärmeabzugsanlage", PIR: "Passiv-Infrarot-Melder", VdS: "VdS Schadenverhütung, Prüfstelle der Versicherer", DIN: "Deutsches Institut für Normung",
+    EN: "Europäische Norm", VDE: "Verband der Elektrotechnik", RC: "Widerstandsklasse", ESG: "Einscheiben-Sicherheitsglas", VSG: "Verbund-Sicherheitsglas",
+    "i. V. m.": "in Verbindung mit", "i.V.m.": "in Verbindung mit", "Abs.": "Absatz"
+  };
+  const ABBR_RE = new RegExp("(^|[^A-Za-zÄÖÜäöüß-])(" + Object.keys(ABBR).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Za-zÄÖÜäöüß])", "g");
+  // seen: Abkürzungen, die auf dieser Frage schon erklärt wurden
+  function abx(text, seen) {
+    return esc(text).replace(ABBR_RE, (m, pre, k, at, all) => {
+      if (seen[ABBR[k]]) return m;
+      // schon ausgeschrieben, z. B. „Strafprozessordnung (StPO)“ oder „StPO (Strafprozessordnung)“
+      const near = all.slice(Math.max(0, at - 45), at + m.length + 45);
+      seen[ABBR[k]] = 1;
+      if (near.includes(ABBR[k])) return m;
+      return pre + k + ' <span class="abx">(' + ABBR[k] + ")</span>";
     });
   }
   function isRight(q, sel) { return sel.length === q.c.length && sel.every(a => q.c.includes(a)); }
@@ -1084,15 +1113,16 @@
     if (location.hash === "#/pruefung/laeuft") router(true); else go("#/pruefung/laeuft");
   }
   function examRender() {
+    const sn = {}; // Abkürzungen, die auf dieser Frage schon ausgeschrieben sind
     if (!exam) return go("#/pruefung");
     if (exam.done) return examResult();
     const e = exam, q = e.list[e.i];
     setHeader("Prüfung", () => { clearTimer(); go("#/pruefung"); }); // Prüfung läuft weiter und kann fortgesetzt werden
     let html = `<div class="qhead"><span>Frage ${e.i + 1} / ${e.list.length} · <span class="pill">${topicById(q.topic).short}</span></span><span>${speakBtn("e")} <span class="timer" id="timer"></span></span></div>
-      <div class="card"><div class="qtext">${esc(q.q)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${e.ans[e.i].length} gewählt` : "Eine oder mehrere Antworten sind richtig."}</div>`;
+      <div class="card"><div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">👉 ${countText(q)}</span> · ${e.ans[e.i].length} gewählt` : "Eine oder mehrere Antworten sind richtig."}</div>`;
     e.order[e.i].forEach((ai, k) => {
       const sel = e.ans[e.i].includes(ai);
-      html += `<button class="ans ${sel ? "sel" : ""}" data-a="${ai}" aria-label="Antwort ${String.fromCharCode(65 + k)}"><span class="box">${sel ? "✓" : String.fromCharCode(65 + k)}</span><span>${esc(q.a[ai])}</span></button>`;
+      html += `<button class="ans ${sel ? "sel" : ""}" data-a="${ai}" aria-label="Antwort ${String.fromCharCode(65 + k)}"><span class="box">${sel ? "✓" : String.fromCharCode(65 + k)}</span><span>${abx(q.a[ai], sn)}</span></button>`;
     });
     html += `<button class="flagbtn ${e.flag[e.i] ? "on" : ""}" id="eflag" style="margin-top:6px">⚑ ${e.flag[e.i] ? "zur Kontrolle markiert" : "später prüfen"}</button></div>
       <div class="card"><div class="muted" style="margin-bottom:8px">Übersicht (blau = beantwortet, gelber Rand = markiert)</div><div class="navgrid">
@@ -1156,14 +1186,14 @@
     else $("#epct").textContent = pct;
   }
   function showReview(i) {
-    const e = exam, q = e.list[i], sel = e.ans[i];
-    let h = `<div class="card"><div class="qhead"><span>Frage ${i + 1} · ${topicById(q.topic).short} · ${countText(q)}</span><button class="flagbtn" id="aiq">🤖 KI-Hilfe</button></div><div class="qtext">${esc(q.q)}</div>`;
+    const e = exam, q = e.list[i], sel = e.ans[i], sn = {};
+    let h = `<div class="card"><div class="qhead"><span>Frage ${i + 1} · ${topicById(q.topic).short} · ${countText(q)}</span><button class="flagbtn" id="aiq">🤖 KI-Hilfe</button></div><div class="qtext">${abx(q.q, sn)}</div>`;
     e.order[i].forEach((ai, k) => {
       const good = q.c.includes(ai), s = sel.includes(ai);
       const cls = good && s ? "ok sel" : good ? "ok miss" : s ? "bad" : "";
-      h += `<button class="ans ${cls}" disabled><span class="box">${good ? "✓" : s ? "✗" : String.fromCharCode(65 + k)}</span><span>${esc(q.a[ai])}</span></button>`;
+      h += `<button class="ans ${cls}" disabled><span class="box">${good ? "✓" : s ? "✗" : String.fromCharCode(65 + k)}</span><span>${abx(q.a[ai], sn)}</span></button>`;
     });
-    h += `<div class="expl ${e.res[i] ? "ok" : "bad"}"><b>${e.pts[i]} von ${q.c.length} ${q.c.length === 1 ? "Punkt" : "Punkten"}.</b> ${esc(q.e || "")}${q.p ? `<br><span class="para">📌 ${esc(q.p)}</span>` : ""}</div></div>`;
+    h += `<div class="expl ${e.res[i] ? "ok" : "bad"}"><b>${e.pts[i]} von ${q.c.length} ${q.c.length === 1 ? "Punkt" : "Punkten"}.</b> ${abx(q.e || "", sn)}${q.p ? `<br><span class="para">📌 ${abx(q.p, sn)}</span>` : ""}</div></div>`;
     $("#review").innerHTML = h; $("#review").scrollIntoView({ behavior: "smooth" });
     $("#aiq").onclick = () => openAI(q, sel, e.order[i]);
   }
