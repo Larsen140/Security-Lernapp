@@ -2,6 +2,13 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.5", d: "2026-12-01", items: [
+      "Prüfung verlassen leicht gemacht: neuer Knopf „Pause“ neben der Uhr",
+      "In der Pause: weitermachen, zur Startseite (später weitermachen) oder die Prüfung abbrechen – die Zeit läuft wie in der echten Prüfung weiter",
+      "Abbrechen löscht nur die laufende Prüfung und bringt dich zurück zur Startseite"
+    ]
+  },
+  {
     v: "4.4", d: "2026-12-01", items: [
       "Alle Seiten auf dem iPhone 15 durchgesehen: Knöpfe, Kopfzeile, untere Leiste und Karten sitzen sauber, nichts ist breiter als der Bildschirm",
       "Die letzten Emojis sind weg – auch beim Lernen, in der Fokus-Runde, bei Fragen, KI-Hilfe und Einstellungen gibt es jetzt einheitliche Linien-Symbole",

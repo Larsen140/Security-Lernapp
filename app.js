@@ -94,6 +94,7 @@
     people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
     antenna: '<path d="M12 12v9M8.5 21h7"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="12" r="1.3"/>'
 ,
+    pause: '<path d="M9 5.5v13M15 5.5v13"/>',
     stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
     save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
     upload: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
@@ -1191,8 +1192,8 @@
     setHeader("Prüfungssimulation", null);
     const hist = S.exams.slice(-5).reverse();
     const run = exam && !exam.done ? exam : null;
-    $("#app").innerHTML = `${run ? `<div class="card runcard"><h2>${icon("clock")} Prüfung läuft</h2><p>Frage ${run.i + 1} von ${run.list.length}, ${run.ans.filter(a => a.length).length} beantwortet, noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Minuten.</p>
-      <button class="btn" data-go="#/pruefung/laeuft">Prüfung fortsetzen ▶</button><button class="btn ghost" id="dropExam">Verwerfen und neu starten</button></div>` : ""}
+    $("#app").innerHTML = `${run ? `<div class="card runcard"><h2>${icon("clock")} Prüfung pausiert</h2><p>Die Zeit läuft weiter. Frage ${run.i + 1} von ${run.list.length}, ${run.ans.filter(a => a.length).length} beantwortet, noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Minuten.</p>
+      <button class="btn" data-go="#/pruefung/laeuft">Prüfung fortsetzen ▶</button><button class="btn ghost" id="dropExam">Prüfung abbrechen</button><button class="btn ghost" data-go="#/">Zur Startseite (später weitermachen)</button></div>` : ""}
       <div class="examhero"><h2>Wie in der IHK-Prüfung</h2>
         <div class="efacts"><div><b>${examSize()}</b>Fragen</div><div><b>120</b>Minuten</div><div><b>50 %</b>zum Bestehen</div></div></div>
       <div class="card"><h3>So wird gewertet</h3>
@@ -1205,7 +1206,7 @@
       ${hist.length ? `<div class="card"><h3>Deine letzten Prüfungen</h3><table>${hist.map(h => `<tr><td>${new Date(h.d).toLocaleDateString("de-DE")} ${new Date(h.d).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</td><td class="n">${h.pts != null ? h.pts + "/" + h.max + " P." : h.right + "/" + h.total}</td><td class="n ${h.pass ? "pass" : "fail"}"><b>${h.pct}%</b></td></tr>`).join("")}</table></div>` : ""}`;
     if (run) {
       foot("");
-      $("#dropExam").onclick = () => { if (confirm("Laufende Prüfung verwerfen?")) { exam = null; saveExam(); examIntro(); } };
+      $("#dropExam").onclick = () => { if (confirm("Prüfung abbrechen? Deine Antworten dieser Prüfung werden nicht gewertet.")) { exam = null; saveExam(); toast("Prüfung abgebrochen"); go("#/"); } };
     } else {
       foot(`<button class="btn" id="startExam">Prüfung starten</button>`);
       $("#startExam").onclick = startExam;
@@ -1224,7 +1225,8 @@
     if (exam.done) return examResult();
     const e = exam, q = e.list[e.i];
     setHeader("Prüfung", () => { clearTimer(); go("#/pruefung"); }); // Prüfung läuft weiter und kann fortgesetzt werden
-    let html = `<div class="qhead"><span>Frage ${e.i + 1} / ${e.list.length} · <span class="pill">${topicById(q.topic).short}</span></span><span>${speakBtn("e")} <span class="timer" id="timer"></span></span></div>
+    setTimeout(() => { const pb = $("#epause"); if (pb) pb.onclick = () => { clearTimer(); go("#/pruefung"); }; }, 0);
+    let html = `<div class="qhead"><span>Frage ${e.i + 1}/${e.list.length} <span class="pill">${topicById(q.topic).short}</span></span><span>${speakBtn("e")} <span class="timer" id="timer"></span> <button class="flagbtn" id="epause" aria-label="Prüfung unterbrechen">${icon("pause")} Pause</button></span></div>
       <div class="card"><div class="qtext">${abx(q.q, sn)}</div><div class="hint">${S.settings.showCount ? `<span class="count">${countText(q)}</span> · ${e.ans[e.i].length} gewählt` : "Eine oder mehrere Antworten sind richtig."}</div>`;
     e.order[e.i].forEach((ai, k) => {
       const sel = e.ans[e.i].includes(ai);

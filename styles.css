@@ -878,3 +878,7 @@ html.hyper .qgrid .qk:nth-child(2){animation-delay:.04s}html.hyper .qgrid .qk:nt
   body[data-page=start] .idcard.compact{grid-row:span 2}
 }
 @media (prefers-reduced-motion:reduce){ html.hyper .qgrid .qk{animation:none} }
+/* 4.5 Prüfung pausieren: Nebenknöpfe klar als Nebenknöpfe */
+.runcard .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+html.hyper .runcard .btn.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16);box-shadow:none;color:var(--hfg,var(--text))}
+html.hyper .runcard #dropExam{color:var(--red)}

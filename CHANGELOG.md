@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 4.4 vom 01.12.2026
+- **Version:** 4.5 vom 01.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,11 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.5 – 01.12.2026
+- Prüfung verlassen leicht gemacht: neuer Knopf „Pause“ neben der Uhr
+- In der Pause: weitermachen, zur Startseite (später weitermachen) oder die Prüfung abbrechen – die Zeit läuft wie in der echten Prüfung weiter
+- Abbrechen löscht nur die laufende Prüfung und bringt dich zurück zur Startseite
 
 ### 4.4 – 01.12.2026
 - Alle Seiten auf dem iPhone 15 durchgesehen: Knöpfe, Kopfzeile, untere Leiste und Karten sitzen sauber, nichts ist breiter als der Bildschirm
