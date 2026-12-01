@@ -1381,7 +1381,7 @@
   }
   function examIntro() {
     clearTimer();
-    setHeader("Prüfungssimulation", null);
+    setHeader("Prüfungssimulation", "#/");
     const hist = S.exams.slice(-5).reverse();
     const run = exam && !exam.done ? exam : null;
     $("#app").innerHTML = `${run ? `<div class="card runcard"><h2>${icon("clock")} Prüfung pausiert</h2><p>Die Zeit läuft weiter. Frage ${run.i + 1} von ${run.list.length}, ${run.ans.filter(a => a.length).length} beantwortet, noch ${Math.max(0, Math.ceil((run.end - Date.now()) / 60000))} Minuten.</p>
@@ -1393,6 +1393,7 @@
         <div class="rgaps">${top.map(x => `<button class="flagbtn" data-go="#/lernen/t-${x.t.id}">${x.t.icon} ${esc(x.t.short)} · ${Math.round(x.f * 100)} %</button>`).join("")}</div></div>`; })()}
       <div class="examhero"><h2>Wie in der IHK-Prüfung</h2>
         <div class="efacts"><div><b>${examSize()}</b>Fragen</div><div><b>120</b>Minuten</div><div><b>50 %</b>zum Bestehen</div></div></div>
+      ${run ? "" : `<button class="btn big" id="startExam">${icon("exam")} Prüfung starten</button>`}
       <div class="card"><h3>So wird gewertet</h3>
       <ul class="rules"><li>Eine oder mehrere Antworten können richtig sein.</li>
       <li>Für jede richtig angekreuzte Antwort gibt es einen Punkt (Teilpunkte wie bei der IHK seit Juli 2025).</li>
@@ -1405,7 +1406,7 @@
       foot("");
       $("#dropExam").onclick = () => { if (confirm("Prüfung abbrechen? Deine Antworten dieser Prüfung werden nicht gewertet.")) { exam = null; saveExam(); toast("Prüfung abgebrochen"); go("#/"); } };
     } else {
-      foot(`<button class="btn" id="startExam">Prüfung starten</button>`);
+      foot("");
       $("#startExam").onclick = startExam;
     }
   }

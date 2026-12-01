@@ -52,6 +52,7 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 - Töne: `SFX` in `app.js` (Web Audio, keine Dateien), Einstellung `S.settings.sound`. Lerntage `S.days` (für Serie).
 - Tagesziel (ab 2.10) kommt aus dem Prüfungstermin `S.settings.examDate` (Nutzer: 10.12.2026) über `dailyGoal()`; der Nutzer wollte kein selbst gewähltes Tagesziel mehr. Ohne Termin Rückfall auf `S.settings.goal`. Ab 3.0 mit Puffer `S.settings.buffer` (Standard 3 Tage, Nutzerwunsch: 3 Tage vor der Prüfung fertig).
 - Prüfung verlassen (ab 4.5, Nutzer fand den Ausgang nicht): Knopf `#epause` neben der Uhr → `#/pruefung` mit „Prüfung pausiert“ (fortsetzen, zur Startseite, `#dropExam` = abbrechen). Zeit läuft weiter (`run.end` fest).
+- Auf Seiten der unteren Leiste (Start, Lernen, Prüfung, Fragen, Mehr) KEIN `foot()` mit Inhalt verwenden – das blendet `#tabs` aus und der Nutzer kommt nicht mehr weg (Fehler 4.6 auf der Prüfungsseite). Hauptknöpfe dort in die Seite setzen.
 - Laufende Prüfung in `localStorage` `slapp-exam` (IDs statt Fragen, `qAny()` stellt sie wieder her).
 
 ## Lesbarkeit (ab 3.3)

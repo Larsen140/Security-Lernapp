@@ -2,6 +2,11 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.7", d: "2026-12-01", items: [
+      "Fehler behoben: Auf der Prüfungsseite fehlte die untere Leiste, man kam nicht mehr weg. Jetzt ist die Leiste da, oben gibt es einen Zurück-Pfeil, und „Prüfung starten“ steht direkt unter den Prüfungsinfos"
+    ]
+  },
+  {
     v: "4.6", d: "2026-12-01", items: [
       "Neu unter Lernen: Mündliche Prüfung üben – die KI ist dein Prüfer, stellt 5 Fragen (oft als Fall aus dem Dienst), du antwortest gesprochen oder getippt und bekommst Note, Hinweise und eine Musterantwort",
       "Neu unter Lernen: Fallbeispiele – kurze Szenen aus dem Dienst, du entscheidest, die KI erklärt die Rechtslage mit Paragraf",
