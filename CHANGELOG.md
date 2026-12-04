@@ -7,7 +7,7 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 
 ## Aktueller Stand
 
-- **Version:** 4.7 vom 01.12.2026
+- **Version:** 4.8 vom 04.12.2026
 - **Geräte:** Handy und PC teilen die Daten über ein geheimes Gist im GitHub-Konto des Nutzers (Mehr → „PC und Handy verbinden“)
 - **Fragen:** 451 in 9 Sachgebieten (selbst formuliert aus den Gesetzestexten, keine KATI-Inhalte)
 - **Prüfungssimulation:** 82 Fragen, 120 Minuten, Teilpunkte wie bei der IHK seit 1. Juli 2025, bestanden ab 50 % der Punkte
@@ -34,6 +34,11 @@ Die gleiche Liste siehst du in der App unter **„Was ist neu?"** (ganz unten au
 - [x] Mehr Fragen für „Umgang mit Menschen" (+15) und „Sicherheitstechnik" (+17)
 
 ## Versionen
+
+### 4.8 – 04.12.2026
+- Die App läuft viel flüssiger: Der bunte Hintergrund bewegt sich nicht mehr ständig und die Karten haben keinen teuren Unschärfe-Effekt mehr – das hat das Handy ausgebremst
+- Im Ruhezustand rechnet die App jetzt praktisch nichts mehr (vorher wurde der Bildschirm ständig neu gezeichnet), Scrollen braucht nur noch etwa ein Sechstel der Arbeit
+- Das Aussehen bleibt gleich; Effekte bei Antippen, richtig und falsch bleiben erhalten
 
 ### 4.7 – 01.12.2026
 - Fehler behoben: Auf der Prüfungsseite fehlte die untere Leiste, man kam nicht mehr weg. Jetzt ist die Leiste da, oben gibt es einen Zurück-Pfeil, und „Prüfung starten“ steht direkt unter den Prüfungsinfos

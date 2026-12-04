@@ -2,6 +2,13 @@
 // Wird in der App unter „Was ist neu“ angezeigt. Bitte auch CHANGELOG.md mitpflegen.
 window.SL_UPDATES = [
   {
+    v: "4.8", d: "2026-12-04", items: [
+      "Die App läuft viel flüssiger: Der bunte Hintergrund bewegt sich nicht mehr ständig und die Karten haben keinen teuren Unschärfe-Effekt mehr – das hat das Handy ausgebremst",
+      "Im Ruhezustand rechnet die App jetzt praktisch nichts mehr (vorher wurde der Bildschirm ständig neu gezeichnet), Scrollen braucht nur noch etwa ein Sechstel der Arbeit",
+      "Das Aussehen bleibt gleich; Effekte bei Antippen, richtig und falsch bleiben erhalten"
+    ]
+  },
+  {
     v: "4.7", d: "2026-12-01", items: [
       "Fehler behoben: Auf der Prüfungsseite fehlte die untere Leiste, man kam nicht mehr weg. Jetzt ist die Leiste da, oben gibt es einen Zurück-Pfeil, und „Prüfung starten“ steht direkt unter den Prüfungsinfos"
     ]

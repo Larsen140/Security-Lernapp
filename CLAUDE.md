@@ -37,6 +37,7 @@ Live über GitHub Pages aus `main` (Ordner `/`): https://larsen140.github.io/Sec
 - Ab 4.0 Standard-Look „Hyper“ (Nutzerwunsch: „3D, viele Farben, Sounds, richtig heftig“; ruhige Entwürfe gefielen nicht). Alles unter `html.hyper` am Ende von `styles.css`, Farben nur über `--h1…--h4/--hbg/--hbg2/--hdeep/--hfg` (Farbwelten `html[data-hue]`). Neue Farben dort als Variablen, nie fest. „Klassisch“ = der alte Look ohne `html.hyper`. Flächen dürfen nicht dauerhaft kippen/schweben (Nutzer fand das blöd) – 3D nur als Effekt bei Aktionen (Eingang, Funken, Lichtwelle). Ab 4.2 keine Emojis in der Oberfläche, sondern `icon(name)` aus `ICONS` (neue Symbole dort ergänzen).
 - Schrift Barlow / Barlow Condensed (OFL) als `font-*.woff2` im Root, in `sw.js` `FILES` eingetragen.
 - Animationen nur bei Nutzeraktionen; `prefers-reduced-motion` schaltet sie ab.
+- Leistung (ab 4.8, Nutzer: „App bringt mein Handy zum Laggen“): KEINE Endlos-Animationen (`infinite`) außer kurzen Ladeanzeigen, KEIN `filter:blur` auf großen Flächen, KEIN `backdrop-filter` (Karten, Leiste, Fuß). Hintergrund `#fx` ist statisch (radial-gradient). Prüfen: im Ruhezustand `document.getAnimations()` leer und `TaskDuration` ≈ 0 (Test mit 6-facher CPU-Drosselung).
 - KI-Chat streamt über `streamGenerateContent?alt=sse`; bei Fehler ohne Text Rückfall auf `callAI` (mit Modellwechsel).
 
 ## Prüfungssimulation

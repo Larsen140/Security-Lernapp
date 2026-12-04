@@ -934,3 +934,28 @@ html.hyper .sppar{color:var(--h2)}
 #oralans{width:100%;min-height:120px;margin-bottom:10px}
 .casetext{line-height:1.55;margin-bottom:10px;color:var(--text)}
 @media (prefers-reduced-motion:reduce){ .card.load p{animation:none;-webkit-text-fill-color:currentColor} }
+
+/* =========================================================
+   4.8 Flüssig auf dem Handy: keine Dauer-Animationen, keine Live-Unschärfe
+   (Nutzer: „Die App bringt mein Handy zum Laggen“ – iPhone 15)
+   Unschärfe-Kreise mit filter:blur, die sich ständig bewegen, plus backdrop-filter
+   auf jeder Karte zwang das iPhone, bei jedem Bild alles neu zu berechnen.
+   Jetzt: ruhiger, gemalter Hintergrund (radial-gradient statt blur), Karten ohne
+   backdrop-filter, keine Endlos-Animationen. Effekte bei Aktionen bleiben.
+   ========================================================= */
+html.hyper #fx i{filter:none;animation:none;will-change:auto;opacity:.55;
+  background:radial-gradient(circle at 50% 50%,var(--c) 0%,color-mix(in srgb,var(--c) 45%,transparent) 30%,transparent 68%) !important}
+html.hyper #fx .b1{--c:var(--h1)} html.hyper #fx .b2{--c:var(--h3);opacity:.4} html.hyper #fx .b3{--c:var(--h2)} html.hyper #fx .b4{--c:var(--h4);opacity:.25}
+html.hyper #fx .floor{animation:none}
+html.hyper .idcard::after{animation:none}
+html.hyper .idphoto .shield{animation:none}
+html.hyper{--card:color-mix(in srgb,var(--hbg2) 88%,var(--hbg))}
+html.hyper .card,html.hyper .tile,html.hyper .examcard,html.hyper .tipcard,html.hyper .todaycard,html.hyper .topic,html.hyper details.setsec,html.hyper .ans,html.hyper .why,html.hyper .qk,html.hyper .hcard{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.hyper .tabs,.tabs,.sticky-foot{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.hyper .tabs{background:color-mix(in srgb,var(--hbg) 94%,#000)}
+.sticky-foot{background:var(--card)}
+html.hyper .sticky-foot{background:color-mix(in srgb,var(--hbg) 94%,#000)}
+.card.load p{animation:loadpulse 1.4s ease-in-out infinite;background:none;-webkit-text-fill-color:currentColor}
+@keyframes loadpulse{50%{opacity:.45}}
+.seg i.cur{animation:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--signal) 45%,transparent)}
+.speakbtn.on{animation:none}
